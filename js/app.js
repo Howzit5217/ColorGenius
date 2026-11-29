@@ -206,6 +206,7 @@
   const chev = (dir, size) => `<svg viewBox="0 0 20 20" width="${size || 20}" height="${size || 20}" aria-hidden="true"><path d="${dir === 'left' ? 'M12.5 4L6.5 10l6 6' : dir === 'down' ? 'M4 7.5l6 6 6-6' : 'M7.5 4l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const xIcon = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const plusIcon = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const minusIcon = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const mailIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>';
   const checkIcon = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const tick = `<span class="tick" aria-hidden="true">${checkIcon}</span>`;
@@ -3413,7 +3414,7 @@
         if (l) { y.product = lineLabel(lb, l); y.line = l.id; } else { y.product = ''; y.line = ''; }
         saveSession(); if (state.view === 'list') { const sy = window.scrollY; renderList(); window.scrollTo(0, sy); }
       })}</div>` : ''}
-      <div class="setup-group"><h3>How Much</h3><div class="ie-steps">${CAN_SIZES.map(([k, one, many]) => `<div class="ie-step"><span>${many}</span><button type="button" class="ie-pm" data-ie-minus="${k}" aria-label="One less ${one.toLowerCase()}">−</button><b id="ie-${k}" aria-live="polite">${c[k]}</b><button type="button" class="ie-pm" data-ie-plus="${k}" aria-label="One more ${one.toLowerCase()}">+</button></div>`).join('')}</div>
+      <div class="setup-group"><h3>How Much</h3><div class="ie-steps">${CAN_SIZES.map(([k, one, many]) => `<div class="ie-step"><span>${many}</span><button type="button" class="ie-pm" data-ie-minus="${k}" aria-label="One less ${one.toLowerCase()}">${minusIcon}</button><b id="ie-${k}" aria-live="polite">${c[k]}</b><button type="button" class="ie-pm" data-ie-plus="${k}" aria-label="One more ${one.toLowerCase()}">${plusIcon}</button></div>`).join('')}</div>
         ${x.kind === 'plan' || x.space ? '' : '<p class="muted small" style="margin:0">Not sure how much? Which Paint to Buy works it out from the room’s size.</p>'}</div>
       <div class="modal-foot"><span class="grow"></span><button type="button" class="btn big primary" data-modal-close="1">Done</button></div>`);
   }
@@ -3543,7 +3544,7 @@
           <ul class="ph-tips"><li>Stand back so the whole wall shows, in daylight or with the lights on.</li><li>Tap the trim or a door with another color. Undo steps back.</li><li>The photo stays on this device. It isn’t sent anywhere.</li></ul></div>
         <canvas id="phCanvas" hidden></canvas><p class="ph-busy" id="phBusy" hidden>Getting the photo ready…</p></div>
       <div class="ph-bottom" id="phBottom" hidden>
-        <div class="ph-colors" role="group" aria-label="Paint color">${colors.map(phChip).join('')}<button type="button" class="ph-more" data-ph-more="1" aria-label="Another color">+</button></div>
+        <div class="ph-colors" role="group" aria-label="Paint color">${colors.map(phChip).join('')}<button type="button" class="ph-more" data-ph-more="1" aria-label="Another color">${plusIcon}</button></div>
         <div class="ph-find" id="phFind" hidden><input type="search" class="input" id="phFindQ" placeholder="Find a color: name or number" aria-label="Find a color" autocomplete="off"><div class="ph-found" id="phFound"></div></div>
         <div class="ph-controls"><label class="ph-spread"><span>Spread</span><input type="range" min="0" max="100" value="50" data-ph-spread="1" aria-label="How far a tap spreads"></label>
           <button type="button" class="btn" data-ph-hold="1">Hold to See Before</button><button type="button" class="btn ghost" data-ph-clear="1">Start Over</button>${fileBtn('New Photo', 'ghost small-file', false)}</div>

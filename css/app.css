@@ -1007,7 +1007,8 @@ html.gate-open { overflow: hidden; }
 .ie-step { display: grid; grid-template-columns: minmax(0, 1fr) 48px 40px 48px; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--surface-2); }
 .ie-step span { font-weight: 700; }
 .ie-step b { text-align: center; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-.ie-pm { width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.ie-pm { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); line-height: 1; }
+.ie-pm svg, .ph-more svg { display: block; width: 22px; height: 22px; }
 .ie-pm:active { transform: scale(.94); }
 /* the paint desk ticket: the button, the code, and the ticket itself */
 .ticket-cta { display: flex; align-items: center; gap: 14px; width: 100%; margin: 10px 0 4px; padding: 14px 16px; border-radius: var(--r-lg); border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); text-align: left; box-shadow: var(--shadow); transition: border-color var(--t1); }
@@ -1326,7 +1327,7 @@ html.cam-open { overflow: hidden; }
 .ph-chip .ph-nm { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ph-chip small { opacity: .7; }
 .ph-chip[aria-pressed="true"] { border-color: #fff; background: rgba(255, 255, 255, .16); }
-.ph-more { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .4); background: transparent; color: #fff; font-size: 1.6rem; font-weight: 700; line-height: 1; }
+.ph-more { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .4); background: transparent; color: #fff; line-height: 1; }
 .ph-find { display: grid; gap: 8px; }
 .ph-find[hidden] { display: none; }
 .ph-find .input { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .25); }
