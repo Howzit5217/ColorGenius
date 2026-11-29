@@ -76,6 +76,23 @@ test('every brand file is well formed', () => {
     }
   }
 });
+test('every paint, stain and spray paint brand has its own logo tile', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  const list = app.slice(app.indexOf('const BRAND_LOGO'), app.indexOf('const logoImg'));
+  const w = { CG_STAINS: null, CG_SPRAYS: null };
+  for (const f of ['stains', 'sprays']) new Function('window', fs.readFileSync(path.join(ROOT, `data/${f}.js`), 'utf8'))(w);
+  const ids = window.CG_BRANDS.map(b => b.id).concat(w.CG_STAINS.brands.map(b => b.id), w.CG_SPRAYS.brands.map(b => b.id));
+  assert.ok(ids.length >= 44, `${ids.length} brands`);
+  for (const id of ids) {
+    const file = id === 'swstain' ? 'sw.png' : id + '.png';
+    assert.ok(list.includes(`'${id}'`), `${id} is in BRAND_LOGO`);
+    const b = fs.readFileSync(path.join(ROOT, 'img/brands', file));
+    assert.equal(b.slice(1, 4).toString(), 'PNG', `${file} is a PNG`);
+    assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [192, 120], `${file} is a 64x40 tile at 3x`);
+  }
+  // no logo file is left over from a brand that's gone
+  for (const f of fs.readdirSync(path.join(ROOT, 'img/brands'))) assert.ok(ids.includes(f.replace(/\.png$/, '')) || f === 'sw.png', `${f} belongs to a brand`);
+});
 test('all US national brands are loaded with full palettes', () => {
   const min = { sw: 1700, bm: 3500, behr: 4000, valspar: 1500, ppg: 3000, glidden: 3000, hgsw: 850, dutchboy: 1200, de: 2000, dv: 1200, ck: 1300, magnolia: 150, hl: 1400, colorhouse: 120, ral: 200 };
   for (const [id, n] of Object.entries(min)) assert.ok((E.getIndex().byBrand[id] || []).length >= n, `${id} has ${(E.getIndex().byBrand[id] || []).length}`);

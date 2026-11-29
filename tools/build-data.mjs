@@ -247,6 +247,75 @@ if (exists('intl/nerolac.json')) {
   emit({ id: 'nerolac', name: 'Nerolac', prefix: '', region: 'India', group: 'intl', source: 'nerolac.com colour catalogue', date: today, lrv: 'calculated', mixNote: 'Kansai Nerolac, sold across India. Order by shade code.' }, rows);
 }
 
+// ---------- PaintDB open color data (paintdb.com/about, CC BY 4.0) ----------
+// For brands whose own websites don't give their colors in a form that can be read. Download
+// https://paintdb.com/data/paintdb-colors.csv into the folder as paintdb-colors.csv. Before a brand was added, its
+// values were checked against the brand's own site where it shows them (Dulux UK exactly; Tikkurila, Pratt &
+// Lambert, C2 and Kelly-Moore within a shade or two) and its names against its colors. PaintDB's Nerolac and Resene
+// didn't pass, and the app has the brands' own lists of those already. PaintDB's LRVs are worked out from the
+// color, so they're marked as calculated. Its "interior / exterior" is only real for Jotun.
+function parseCsv(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n') { row.push(f.replace(/\r$/, '')); rows.push(row); row = []; f = ''; } else f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+const PDB_SRC = 'PaintDB open color data (paintdb.com, CC BY 4.0)';
+const allCaps = s => /[A-Z]/.test(s) && !/[a-z]/.test(s);
+const tidy = s => (allCaps(s) || !/[A-Z]/.test(s) ? titleCase(s) : s);   // "ACTIVE GREEN" → "Active Green"
+const sameAsCode = (c, n) => n.toUpperCase().replace(/\s+/g, '') === c.toUpperCase().replace(/\s+/g, '');
+const PAINTDB = {
+  'kelly-moore': { meta: { id: 'km', name: 'Kelly-Moore', prefix: '', region: 'US (West)', group: 'us-more', mixNote: 'Kelly-Moore closed its stores in 2023. Most paint counters can still match its colors.' },
+    // its short-numbered colors (71, 1-1) start with a stray letter ("A Adirondack", "K Cream Dream")
+    row: c => [c.code, /^\d+(-\d+)?$/.test(c.code) ? c.name.replace(/^[A-Z]\s+(?=[A-Z])/, '') : c.name] },
+  'pratt-and-lambert': { meta: { id: 'pl', name: 'Pratt & Lambert', prefix: '', region: 'US', group: 'us-more', mixNote: 'A Sherwin-Williams brand, sold at independent paint and hardware stores.' } },
+  'c2-paint': { meta: { id: 'c2', name: 'C2 Paint', prefix: '', region: 'US', group: 'us-more', mixNote: 'Sold online and at independent paint stores.' } },
+  dulux: { meta: { id: 'duluxuk', name: 'Dulux (UK)', prefix: '', region: 'UK / Ireland', group: 'intl', mixNote: 'Dulux for the UK and Ireland. Not the same colors as Dulux Australia.' }, flags: () => F.INT },
+  'little-greene': { meta: { id: 'lg', name: 'Little Greene', prefix: 'LG', region: 'UK', group: 'intl', mixNote: 'Order by color name or number.' },
+    row: c => [c.code.replace(/^(LG|No\.)\s*/, ''), titleCase(c.name.replace(/\s+LG\s*\d+\s*$/, ''))] },
+  'crown-paint': { meta: { id: 'crown', name: 'Crown', prefix: '', region: 'UK', group: 'intl', mixNote: 'Crown Paints, sold across the UK. Many of its colors go by their code.' },
+    row: c => [c.code, sameAsCode(c.code, c.name) ? c.code : c.name] },
+  jotun: { meta: { id: 'jotun', name: 'Jotun', prefix: '', region: 'Norway (sold worldwide)', group: 'intl', mixNote: 'Order by the 4-digit color number. The colors on offer differ from country to country.' },
+    row: c => [c.code, c.name.replace(/^\d+\s+/, '').replace(/\s*-\s*(interior|exterior)\s*$/i, '').replace(/^\d+$/, c.code)],
+    flags: c => (c.interior === 'true' ? F.INT : 0) | (c.exterior === 'true' ? F.EXT : 0) },
+  tikkurila: { meta: { id: 'tikkurila', name: 'Tikkurila', prefix: '', region: 'Finland / Nordics', group: 'intl', mixNote: 'Tikkurila colors go by their Symphony code (like F300).' }, row: c => [c.code, c.code] },
+  caparol: { meta: { id: 'caparol', name: 'Caparol', prefix: '', region: 'Germany', group: 'intl', mixNote: 'Caparol 3D System colors go by name and number (like Agave 10).' }, row: c => [c.name, c.name] },
+  'hempel-deco': { meta: { id: 'hempel', name: 'Hempel', prefix: '', region: 'Denmark (sold worldwide)', group: 'intl', mixNote: 'Hempel decorative colors go by their number.' }, row: c => [c.code, c.code] },
+  'nippon-paint': { meta: { id: 'nippon', name: 'Nippon Paint', prefix: '', region: 'Singapore / Malaysia', group: 'intl', mixNote: 'Order by the NP color code.' } },
+  // its names often end in "-n" or "-i" ("Aboli-n"), which isn't part of the name
+  'asian-paints': { meta: { id: 'asian', name: 'Asian Paints', prefix: '', region: 'India', group: 'intl', mixNote: 'Order by the shade code.' }, row: c => [c.code, c.name.replace(/-[in]$/, '')] },
+  berger: { meta: { id: 'berger', name: 'Berger Paints', prefix: '', region: 'India', group: 'intl', mixNote: 'Order by the shade code.' } },
+};
+if (exists('paintdb-colors.csv')) {
+  const all = parseCsv(fs.readFileSync(raw('paintdb-colors.csv'), 'utf8'));
+  for (const [slug, cfg] of Object.entries(PAINTDB)) {
+    const rows = [];
+    for (const c of all.filter(x => x.brand_slug === slug)) {
+      const hex = normHex(c.hex); if (!hex) continue;
+      let [code, name] = cfg.row ? cfg.row(c) : [c.code, c.name];
+      code = decode(code); name = decode(name);
+      if (!sameAsCode(code, name)) name = tidy(name);   // a code used as the name stays as it is ("A0240K")
+      if (!code || !name) continue;
+      rows.push([code, name, hex, null, cfg.flags ? cfg.flags(c) : 0, '']);
+    }
+    if (rows.length) emit({ ...cfg.meta, source: PDB_SRC, date: today, lrv: 'calculated' }, rows);
+  }
+  // Farrow & Ball: the app's list is older, so the colors PaintDB has and it doesn't are added to it
+  const fbFile = path.join(OUT, 'colors', 'fb.js');
+  if (!exists('intl/cn_fb.json') && fs.existsSync(fbFile)) {
+    const t = fs.readFileSync(fbFile, 'utf8'), have = JSON.parse(t.slice(t.indexOf('= [') + 2, t.lastIndexOf(']') + 1));
+    const codes = new Set(have.map(r => String(r[0]).toUpperCase()));
+    const add = all.filter(x => x.brand_slug === 'farrow-and-ball').map(c => [c.code.replace(/^No\.\s*/, ''), tidy(decode(c.name)), normHex(c.hex), null, 0, ''])
+      .filter(r => r[2] && !codes.has(r[0].toUpperCase()));
+    if (add.length) emit({ id: 'fb', name: 'Farrow & Ball', prefix: 'No.', region: 'UK', group: 'intl', source: `public community list, plus ${add.length} newer colors from ${PDB_SRC}`, date: today, lrv: 'calculated', mixNote: '' }, have.concat(add));
+  }
+}
+
 if (exists('cn_hl.json')) {
   const rows = readJSON('cn_hl.json').map(c => [String(c.label).trim(), decode(c.name), normHex(c.hex), null, 0, '']);
   emit({ id: 'hl', name: 'Hallman Lindsay', prefix: '', region: 'US (Wisconsin)', group: 'us-more', source: 'public community list (may be a few years old)', date: today, lrv: 'calculated', mixNote: 'Sold in Hallman Lindsay stores in Wisconsin.' }, rows);
@@ -445,7 +514,8 @@ try {
     if (!brands.some(x => x.id === b.id) && fs.existsSync(path.join(OUT, 'colors', b.id + '.js'))) { brands.push(b); report.push(`${b.name.padEnd(34)} kept as it was (${b.count} colors)`); }
   }
 } catch (e) { /* first build */ }
-const order = ['sw', 'bm', 'behr', 'valspar', 'ppg', 'glidden', 'hgsw', 'dutchboy', 'de', 'dv', 'ck', 'magnolia', 'kilz', 'vista', 'hl', 'colorhouse', 'resene', 'fb', 'duluxau', 'plascon', 'sico', 'nerolac', 'ral'];
+const order = ['sw', 'bm', 'behr', 'valspar', 'ppg', 'glidden', 'hgsw', 'dutchboy', 'de', 'dv', 'ck', 'magnolia', 'kilz', 'vista', 'hl', 'colorhouse', 'km', 'pl', 'c2',
+  'resene', 'fb', 'lg', 'duluxuk', 'crown', 'duluxau', 'plascon', 'sico', 'jotun', 'tikkurila', 'caparol', 'hempel', 'nerolac', 'asian', 'berger', 'nippon', 'ral'];
 const rank = id => (order.includes(id) ? order.indexOf(id) : order.length - 1.5);   // anything new goes just before RAL
 brands.sort((a, b) => rank(a.id) - rank(b.id));
 if (freshPaint) {

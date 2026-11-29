@@ -43,7 +43,7 @@ The quick questions (about six):
 
 **Try Before You Buy** (under the results): the top three colors (your pick from Help Me Pick One first), each with a box to tick, and **Add Samples to Project**, which puts a sample of each on the project (or adds a sample to a color already on it). **How to Test a Sample** says how: two coats on a big poster board or the wall, dry first, every wall at every time of day, next to what's staying, away from the old color, and a day or two to decide. Every color's own page has **Add a Sample** too. A line that's only samples doesn't need a sheen for the paint desk ticket.
 
-Colors come from about 45,000 colors across 23 brands from the US, Canada, Australia and New Zealand, the UK, South Africa and India, spread out so you don't get six versions of the same beige. Each has reasons it fits and its Light Reflectance (LRV: how much light the color bounces back, from 0 for black to 100 for white).
+Colors come from about 65,000 colors across 36 brands from the US, Canada, the UK, Europe, Australia and New Zealand, South Africa, India and Southeast Asia, spread out so you don't get six versions of the same beige. Each has reasons it fits and its Light Reflectance (LRV: how much light the color bounces back, from 0 for black to 100 for white).
 
 ## Stain Colors
 
@@ -241,7 +241,7 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
   - A store's own kiosk ignores the link, so its setup only ever changes behind the PIN.
   - The QR code is made inside the app (`js/qr.js`, no outside service, works offline). When the app runs on a computer at `localhost`, the code points at the public site set in `js/config.js` (`siteUrl`), since a phone can't open the computer's own address.
 - **Settings:** who uses it; store, store brand and "only suggest the store brand"; paint, stain and spray paint on or off; quick or detailed questions and how many colors to show; bigger text, 3D rooms, light or dark, the light picker, less motion; LRV, warnings, matches, chip locations and discontinued colors; screen tuning; paint, stain and spray paint brands, color collections and paint lines; importing colors from a CSV file; getting the app, running setup again and resetting everything.
-- **Brands:** each paint and stain brand in Settings → Brands shows its own icon (from the brand's own website, saved in `img/brands`; RAL and Colorhouse show a few of their colors instead, since neither has a usable icon). The count at the top ("12 of 19 on · 26,878 colors") changes the moment a switch is flipped.
+- **Brands:** every paint, stain and spray paint brand in Settings → Brands shows its own logo (see Logos under Colors included). An imported brand shows a few of its colors instead. The count at the top ("12 of 19 on · 26,878 colors") changes the moment a switch is flipped.
 - **Color collections:** brands that split their colors into collections can have each switched off (Benjamin Moore's Classic, Color Preview, Historical, Off-White, Affinity, Color Stories, Designer Classics, Williamsburg and stain colors; Magnolia Home's collections; Clark+Kensington's cards; PPG and Glidden code sets; Diamond Vogel's collections). Picks, matches and pairings skip collections that are off.
 - **Screen tuning:** a one-minute calibration matches the screen to white paper and a real chip, then adjusts every swatch and the 3D rooms. Browsers can't read a monitor's brightness, color profile or night-light setting, which is why this exists.
   - **The light here comes first:** tap the bulbs where the screen is, by the number on the bulb or its box (Warm 2700K, Soft White 3000K, Bright White 4000K, Daylight 5000K, or any number from 2100K to 6000K on the slider), or Daytime (window light) or Not Sure. White paper under warm bulbs looks warm, so the screen's white starts warmer to match it: a little less than half way toward the bulbs' color, since eyes count a screen partly as a light of its own. The warmth and brightness sliders then only fine-tune it. Most stores use 4000K or 5000K lights.
@@ -275,17 +275,34 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 | Vista Paint | 2,785 | Calculated | Older public list |
 | Hallman Lindsay | 1,469 | Calculated | Older public list |
 | Colorhouse | 128 | Calculated | Older public list |
+| Kelly-Moore (closed its stores in 2023) | 3,785 | Calculated | PaintDB |
+| Pratt & Lambert | 1,002 | Calculated | PaintDB |
+| C2 Paint | 496 | Calculated | PaintDB |
 | Resene | 2,041 | Calculated | Resene official swatch file |
-| Farrow & Ball | 132 | Calculated | Older public list |
+| Farrow & Ball | 282 | Calculated | Older public list, plus 150 newer colors from PaintDB |
+| Little Greene (UK) | 257 | Calculated | PaintDB |
+| Dulux (UK / Ireland) | 1,032 | Calculated | PaintDB |
+| Crown (UK) | 1,164 | Calculated | PaintDB |
 | Dulux Australia (also New Zealand) | 4,974 | Brand | dulux.com.au Colour Atlas |
 | Plascon (South Africa) | 1,775 | Calculated | plascon.co.za colour list |
 | Sico (Canada) | 1,707 | Calculated | sico.ca colour families |
+| Jotun (Norway, sold worldwide) | 1,133 | Calculated | PaintDB |
+| Tikkurila (Finland) | 2,446 | Calculated | PaintDB |
+| Caparol (Germany) | 1,613 | Calculated | PaintDB |
+| Hempel (Denmark) | 899 | Calculated | PaintDB |
 | Nerolac (India) | 1,846 | Calculated | nerolac.com colour catalogue |
+| Asian Paints (India) | 2,221 | Calculated | PaintDB |
+| Berger Paints (India) | 1,575 | Calculated | PaintDB |
+| Nippon Paint (Singapore / Malaysia) | 2,720 | Calculated | PaintDB |
 | RAL Classic (color standard) | 213 | Calculated | Public list of the RAL Classic chart |
+
+**PaintDB:** colors marked PaintDB are from [PaintDB](https://paintdb.com/about)'s open color data, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It's for brands whose own sites don't give their colors in a form that can be read. Before a brand was added, its colors were checked against the brand's own site where the site shows them (Dulux UK matched exactly; Tikkurila, Pratt & Lambert, C2 and Kelly-Moore within a shade or two), and its names against its colors. PaintDB's Nerolac and Resene didn't pass (names paired with the wrong colors), so those stay as the brands' own lists. Some names were tidied: Jotun's and Nippon's all-capital names, Little Greene's lower-case ones, and a stray letter in front of some Kelly-Moore and Asian Paints names. Tikkurila, Hempel and many Crown colors go by their code only, so the code is also the name.
 
 Brands from outside the US are in Settings → Brands → International, switched off until a store turns them on. Search also knows every brand by name (`plascon moody blue`, `sico london cab`, `dulux vivid white`).
 
-Also looked at, but not included because their websites don't show the whole palette in a form that can be read (or block automated reading): Jotun, Tikkurila, Little Greene, Asian Paints, Berger, Nippon Paint, Haymes, Taubmans, Wattyl, Comex, Suvinil, and the AkzoNobel sites (Dulux UK, Dulux Valentine, Coral, Flexa, Sikkens), which show only part of each palette on the page.
+Also looked at, but not included because their websites don't show the whole palette in a form that can be read (or block automated reading), and no open list of their colors was found: Haymes, Taubmans, Wattyl, Boysen, Comex, Suvinil, Dulux Valentine, Coral, Flexa and Sikkens.
+
+**Logos:** every brand shows its own logo in Settings → Brands (`img/brands/<id>.png`). Each one comes from the brand's own website: its icon, or the logo in its page header. Three came from other places. Kelly-Moore and Colorhouse have closed, and Pratt & Lambert's site now goes to Valspar, so theirs are from their old sites as the Internet Archive saved them. Tikkurila's is from Wikimedia Commons, and Benjamin Moore's is a larger copy of its logo from there. Every tile is the same shape (64 by 40, drawn at 3x). A square icon sits in the middle, and a wordmark fills the width. Logos made for a dark header (Resene, Dulux Australia, Plascon) sit on the color the brand shows them on.
 
 **Wood stains** (753 stain colors; each brand can be switched off in setup or Settings):
 
@@ -313,7 +330,7 @@ Varathane's chip photos can't be read by a browser, so they're averaged with Win
 
 Not included, because the brands don't publish color values in a form that can be read: Behr stains (behr.com blocks automated access), Valspar stains (loaded only through a third-party search service; the PDF color card has no readable names), Thompson's, Ready Seal and Benjamin Moore Arborcoat/Woodluxe (beyond the handful of exterior stain colors in its paint data).
 
-All colors were collected on 2026-11-23, and Dulux Australia, Plascon, Sico and Nerolac on 2026-11-24. "Calculated" LRV comes from the color value and is usually within a couple of points of the printed number; the app marks it with an asterisk. Screen colors are each brand's own digital values. Always confirm with a physical chip.
+All colors were collected on 2026-11-23, Dulux Australia, Plascon, Sico and Nerolac on 2026-11-24, and the PaintDB brands on 2026-11-29. "Calculated" LRV comes from the color value and is usually within a couple of points of the printed number; the app marks it with an asterisk. Screen colors are each brand's own digital values. Always confirm with a physical chip.
 
 ## Run it
 
@@ -365,7 +382,7 @@ The tests check the color math against published reference values. The closest-c
 
 ## Updating the colors
 
-`tools/fetch/` has the scripts used to download each brand's public color list (`world_fetch.mjs` reads Dulux Australia, Plascon, Sico and Nerolac). A brand with no new download keeps the file it has, so one brand can be added or refreshed on its own. `tools/build-data.mjs` turns those downloads into the files in `data/`:
+`tools/fetch/` has the scripts used to download each brand's public color list (`world_fetch.mjs` reads Dulux Australia, Plascon, Sico and Nerolac). For the PaintDB brands, download https://paintdb.com/data/paintdb-colors.csv into the folder as `paintdb-colors.csv`. A brand with no new download keeps the file it has, so one brand can be added or refreshed on its own. `tools/build-data.mjs` turns those downloads into the files in `data/`:
 
 ```
 node tools/build-data.mjs <folder-with-downloads>
