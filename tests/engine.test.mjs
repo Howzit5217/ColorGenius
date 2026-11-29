@@ -845,3 +845,30 @@ test('vivid greens, blues, reds, oranges and yellows get colors of their own hue
     assert.ok(top.dE < within, `#${hx}: ${top.color.name} ${top.dE}`);
   }
 });
+
+test('the whole color range: every hue, neutrals, pastels and darks get the right kind of color in every brand', () => {
+  const ok = hex => C.linToOklab(C.hexToLinear(hex));
+  const chroma = o => Math.hypot(o[1], o[2]), hue = o => (Math.atan2(o[2], o[1]) * 180 / Math.PI + 360) % 360;
+  const off = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+  const pool = {};
+  for (const b of E.getIndex().brands) pool[b.id] = (E.getIndex().byBrand[b.id] || []).filter(c => !(c.flags & E.F.DISC)).map(c => ok(c.hex));
+  const steps = [0, 51, 102, 153, 204, 255];
+  let n = 0, wrong = 0, neutralWrong = 0; const bad = [];
+  for (const r of steps) for (const g of steps) for (const b of steps) {
+    const hx = C.rgbToHex([r, g, b]), q = ok(hx), cq = chroma(q);
+    for (const m of E.closestByBrand(hx, {})) {
+      const o = ok(m.color.hex), list = pool[m.color.brand];
+      if (cq >= 0.06) {
+        // a color: not a gray and not another hue, when the brand makes one of its hue
+        if (!list.some(x => chroma(x) > 0.05 && off(hue(q), hue(x)) < 15)) continue;
+        n++; if (chroma(o) < 0.03 || off(hue(q), hue(o)) > 30) { wrong++; bad.push(`#${hx} ${m.color.brand}: ${m.color.name}`); }
+      } else if (cq < 0.02) {
+        // a white, gray or black: never a colored paint when the brand has a neutral that light
+        if (!list.some(x => chroma(x) < 0.02 && Math.abs(x[0] - q[0]) < 0.04)) continue;
+        n++; if (chroma(o) > cq + 0.045) { neutralWrong++; bad.push(`#${hx} ${m.color.brand}: ${m.color.name}`); }
+      }
+    }
+  }
+  assert.equal(neutralWrong, 0, bad.join(', '));
+  assert.ok(wrong / n < 0.01, `${wrong} of ${n}: ${bad.slice(0, 12).join(', ')}`);
+});
