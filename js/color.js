@@ -64,7 +64,7 @@
   }
 
   // ---------- CIEDE2000 color difference ----------
-  // (worked out in two parts: the sum of the lightness, chroma and hue terms, and the blue-region rotation term)
+  // (worked out in parts: the lightness, chroma and hue terms, and the blue-region rotation term)
   function de00Parts(l1, l2) {
     const [L1, a1, b1] = l1, [L2, a2, b2] = l2;
     const rad = Math.PI / 180;
@@ -88,16 +88,20 @@
     const Sl = 1 + 0.015 * Math.pow(Lbp - 50, 2) / Math.sqrt(20 + Math.pow(Lbp - 50, 2));
     const Sc = 1 + 0.045 * Cbp, Sh = 1 + 0.015 * Cbp * T;
     const Rt = -Math.sin(2 * dTheta * rad) * Rc;
-    return [Math.pow(dLp / Sl, 2) + Math.pow(dCp / Sc, 2) + Math.pow(dHp / Sh, 2), Rt * (dCp / Sc) * (dHp / Sh)];
+    return [Math.pow(dLp / Sl, 2), Math.pow(dCp / Sc, 2), Math.pow(dHp / Sh, 2), Rt * (dCp / Sc) * (dHp / Sh)];
   }
-  function deltaE2000(l1, l2) { const p = de00Parts(l1, l2); return Math.sqrt(p[0] + p[1]); }
-  // For finding the closest color, two guards on CIEDE2000 for big differences:
+  function deltaE2000(l1, l2) { const p = de00Parts(l1, l2); return Math.sqrt(p[0] + p[1] + p[2] + p[3]); }
+  // For finding the closest color: CIEDE2000, with three changes for big differences (a screen color brighter
+  // than any paint, like a vivid purple, blue or green):
   // - Its rotation term is made for small differences in the blues and purples. On a big one (a vivid purple or
   //   blue against a soft color) it can cut the difference to a third, so a dull blue-gray came out "closest" to a
-  //   vivid purple. Here it can't take a big difference below 70% of what it is without that term.
+  //   vivid purple or blue. Here it can't take a big difference below 70% of what it is without that term.
   // - Lab bends blue toward purple (a vivid royal blue and a purple sit at nearly the same Lab hue), so a vivid blue
   //   could beat a softer purple for a purple. OKLab keeps them apart: a big hue difference there counts too.
-  // Colors under about 4 apart are measured exactly as CIEDE2000 does: each guard comes in between 4 and 8.
+  // - Lightness counts up to a third less (CIEDE2000's own lightness weight, kL, from 1 up to 1.5): no paint is as
+  //   bright as a neon green, and matching only how light it is gave pale lime greens. Now a vivid green, in the
+  //   right hue, can win over a pale one.
+  // Colors under about 4 apart are measured exactly as CIEDE2000 does: the changes come in from 4 to 12 apart.
   function labToXyz([L, a, b]) {
     const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
     const f = t => t > 6 / 29 ? t * t * t : (116 * t - 16) * 27 / 24389;
@@ -107,7 +111,9 @@
   const okOf = lab => lab.ok || (lab.ok = linToOklab(xyzToLin(labToXyz(lab))));
   const ramp = x => Math.min(1, Math.max(0, (x - 4) / 4));
   function deltaEMatch(l1, l2) {
-    const p = de00Parts(l1, l2), d = Math.sqrt(p[0] + p[1]), plain = Math.sqrt(p[0]);
+    const p = de00Parts(l1, l2), far = Math.min(1, Math.max(0, (Math.sqrt(p[0] + p[1] + p[2]) - 6) / 6));
+    const kL = 1 + 0.5 * far, lt = p[0] / (kL * kL);
+    const d = Math.sqrt(lt + p[1] + p[2] + p[3]), plain = Math.sqrt(lt + p[1] + p[2]);
     const o1 = okOf(l1), o2 = okOf(l2), da = o1[1] - o2[1], db = o1[2] - o2[2], dC = Math.hypot(o1[1], o1[2]) - Math.hypot(o2[1], o2[2]);
     const hue = 300 * Math.sqrt(Math.max(0, da * da + db * db - dC * dC));   // OKLab's hue difference, on about this scale
     return Math.max(d, 0.7 * ramp(plain) * plain, ramp(hue) * hue);

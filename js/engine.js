@@ -1352,7 +1352,9 @@
         if ((c.flags & F.DISC) && !opts.showDiscontinued) continue;
         if (!collectionOn(c, opts.collections)) continue;
         if (c.id === color.id) continue;
-        if (Math.abs(c.L - color.L) > bestD * 1.6 + 1) continue; // cheap prune: lightness alone already too far
+        // cheap prune: lightness alone already too far (it counts for at least 1 in 2.7 of its difference, with the
+        // lightness weight of color.js's closest-color measure)
+        if (Math.abs(c.L - color.L) > bestD * 2.7 + 1) continue;
         const d = C.deltaEMatch(color.lab, c.lab);
         if (d < bestD) { bestD = d; best = c; }
       }

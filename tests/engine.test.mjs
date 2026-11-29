@@ -814,6 +814,28 @@ test('the closest-color measure is CIEDE2000 itself for colors that are close', 
     n++; assert.equal(C.deltaEMatch(a.lab, b.lab), d, `${a.name} / ${b.name}`);
   }
   assert.ok(n > 50, n + ' close pairs');
-  // and never less than CIEDE2000, so a far color can't come out closer than it did
-  for (let i = 0; i < 2000; i++) { const a = all[(i * 13) % all.length], b = all[(i * 101 + 5) % all.length]; assert.ok(C.deltaEMatch(a.lab, b.lab) >= C.deltaE2000(a.lab, b.lab)); }
+  // far apart, lightness counts up to a third less, so a far color is never more than a third closer than it was
+  for (let i = 0; i < 2000; i++) { const a = all[(i * 13) % all.length], b = all[(i * 101 + 5) % all.length]; assert.ok(C.deltaEMatch(a.lab, b.lab) >= C.deltaE2000(a.lab, b.lab) / 1.5); }
+});
+test('vivid greens and blues get vivid colors of their own hue in each big brand', () => {
+  const ok = hex => C.linToOklab(C.hexToLinear(hex));
+  const chroma = o => Math.hypot(o[1], o[2]), hue = o => (Math.atan2(o[2], o[1]) * 180 / Math.PI + 360) % 360;
+  const off = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+  const check = (hexes, brands, maxOff) => {
+    for (const hx of hexes) {
+      const q = ok(hx), byBrand = Object.fromEntries(E.closestByBrand(hx, {}).map(r => [r.color.brand, r.color]));
+      for (const b of brands) {
+        const c = byBrand[b], o = ok(c.hex);
+        assert.ok(chroma(o) > 0.06, `#${hx} in ${b}: ${c.name} #${c.hex} is gray`);
+        assert.ok(off(hue(q), hue(o)) < maxOff, `#${hx} in ${b}: ${c.name} #${c.hex} is another hue`);
+      }
+    }
+  };
+  // greens, neon ones too
+  check(['00FF00', '39FF14', '32CD32', '008000', '228B22', '00FF7F', '0BDA51', '50C878'], ['bm', 'behr', 'ppg', 'valspar', 'de'], 20);
+  // blues: before, these got dull blue-grays or teals
+  check(['0000FF', '0047AB', '4169E1', '1E90FF', '0080FF', '0055FF', '1F51FF', '000080', '002B80'], ['sw', 'bm', 'behr', 'ppg', 'valspar', 'de'], 20);
+  // the neon greens: a vivid green, not a pale lime
+  const bm = E.closestByBrand('00FF00', {}).find(r => r.color.brand === 'bm').color;
+  assert.ok(chroma(ok(bm.hex)) > 0.16, `${bm.name} #${bm.hex}`);
 });
