@@ -99,7 +99,7 @@
     const pool = STAINS.filter(s => brandOn(s.brand, opts));
     if (opts.hex) {
       const lab = C.hexToLab(opts.hex);
-      return pool.map(s => ({ stain: s, dE: Math.round(C.deltaE2000(lab, s.lab) * 10) / 10, score: 0 })).sort((a, b) => a.dE - b.dE).slice(0, limit);
+      return pool.map(s => ({ stain: s, dE: Math.round(C.deltaEMatch(lab, s.lab) * 10) / 10, score: 0 })).sort((a, b) => a.dE - b.dE).slice(0, limit);
     }
     let q = words(query);
     if (!q) return [];

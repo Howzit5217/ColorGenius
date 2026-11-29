@@ -1831,7 +1831,7 @@
     let best = null, bd = Infinity;
     for (const x of E.getIndex().byBrand[brand] || []) {
       if ((x.flags & E.F.DISC) || skip.has(x.id) || (filter && !filter(x)) || (x.coll && settings.collections[x.brand + ':' + x.coll] === false)) continue;
-      const d = C.deltaE2000(lab, x.lab); if (d < bd) { bd = d; best = x; }
+      const d = C.deltaEMatch(lab, x.lab); if (d < bd) { bd = d; best = x; }
     }
     return best;
   }
@@ -3273,10 +3273,10 @@
       <div class="vals"><button type="button" class="val" data-copy="#${hex}"><span>Hex · tap to copy</span><b>#${hex}</b></button><button type="button" class="val" data-copy="${rgb.join(', ')}"><span>RGB · tap to copy</span><b>${rgb.join(', ')}</b></button><div class="val"><span>Light Reflectance</span><b>${lrv}</b></div></div>
       <div class="actions">${c ? `<button type="button" class="btn big" data-go="color/${esc(encodeURIComponent(c.id))}">See Everything${chev('right')}</button>` : ''}<button type="button" class="btn big primary${on ? ' done' : ''}" data-add="${esc(ref)}">${on ? checkIcon + ' In Project' : plusIcon + ' Add to Project'}</button></div></div></div>`;
   }
-  function nearLists(all, title) {
+  function nearLists(all, title, note) {
     const en = brandsEnabled();
     const on = all.filter(r => en[r.color.brand] !== false), off = all.filter(r => en[r.color.brand] === false);
-    return `<h2>${esc(title)}</h2>${on.length ? `<div class="rows">${on.map(r => colorRow(r.color, r.dE)).join('')}</div>` : '<p class="muted">No brands are turned on.</p>'}${off.length ? `<details class="more"><summary>Brands That Are Turned Off (${off.length})</summary><div class="rows">${off.map(r => colorRow(r.color, r.dE)).join('')}</div></details>` : ''}`;
+    return `<h2>${esc(title)}</h2>${note ? `<p class="muted">${esc(note)}</p>` : ''}${on.length ? `<div class="rows">${on.map(r => colorRow(r.color, r.dE)).join('')}</div>` : '<p class="muted">No brands are turned on.</p>'}${off.length ? `<details class="more"><summary>Brands That Are Turned Off (${off.length})</summary><div class="rows">${off.map(r => colorRow(r.color, r.dE)).join('')}</div></details>` : ''}`;
   }
   function showLookup() {
     showLookupColors();
@@ -3298,10 +3298,14 @@
     if (hex) {
       state.lookupHex = hex;
       const pick = $('#lookupColor'); if (pick) { COLORS.lookupColor.hex = hex; $('.sw', pick).style.background = '#' + hex; $('.mono', pick).textContent = '#' + hex; }
-      const near = jobOn('stain') ? S.search('', { hex, stainBrands: settings.stainBrands, limit: 6 }) : [];
+      const nearStains = jobOn('stain') ? S.search('', { hex, stainBrands: settings.stainBrands, limit: 6 }) : [];
       const sprays = jobOn('spray') ? SP.search('', { hex, sprayBrands: settings.sprayBrands, limit: 6 }) : [];
-      host.innerHTML = exactCard(hex) + nearLists(E.closestByBrand(hex, { showDiscontinued: settings.showDiscontinued, collections: settings.collections }), 'Closest in Each Brand')
-        + (near.length ? `<h2>Closest Stains</h2><div class="rows">${near.map(r => stainRow(r.stain, r.dE)).join('')}</div>` : '')
+      // (a screen color brighter than any paint, like a vivid purple: each brand's closest is still a loose match)
+      const near = E.closestByBrand(hex, { showDiscontinued: settings.showDiscontinued, collections: settings.collections });
+      const en = brandsEnabled(), first = near.find(r => en[r.color.brand] !== false), lab = C.hexToLab(hex);
+      const vivid = first && first.dE >= 7 && Math.hypot(lab[1], lab[2]) > 55;
+      host.innerHTML = exactCard(hex) + nearLists(near, 'Closest in Each Brand', vivid ? 'No paint color is quite this bright. These are the closest ones each brand makes.' : '')
+        + (nearStains.length ? `<h2>Closest Stains</h2><div class="rows">${nearStains.map(r => stainRow(r.stain, r.dE)).join('')}</div>` : '')
         + (sprays.length ? `<h2>Closest Spray Paints</h2><div class="rows">${sprays.map(r => sprayRow(r.spray, r.dE)).join('')}</div>` : '');
       return;
     }

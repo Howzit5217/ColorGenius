@@ -2901,5 +2901,6 @@ Look at it on each wall, in the morning, the afternoon and at night with the lig
 Color changes a lot with the light.	El color cambia mucho con la luz.
 Hold it next to what’s staying	Ponla junto a lo que se queda
 The trim, floor, counters, cabinets and furniture.	Molduras, piso, cubiertas, gabinetes y muebles.
+No paint color is quite this bright. These are the closest ones each brand makes.	Ningún color de pintura es tan intenso. Estos son los más cercanos de cada marca.
 `;
 })(typeof self !== 'undefined' ? self : this);

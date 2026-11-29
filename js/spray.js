@@ -170,7 +170,7 @@
     const pool = CANS.filter(s => isColor(s) && brandOn(s.brand, opts));
     if (opts.hex) {
       const lab = C.hexToLab(opts.hex);
-      return dedupe(pool.map(s => ({ spray: s, dE: Math.round(C.deltaE2000(lab, s.lab) * 10) / 10, score: 0 })).sort((a, b) => a.dE - b.dE), x => x.spray).slice(0, limit);
+      return dedupe(pool.map(s => ({ spray: s, dE: Math.round(C.deltaEMatch(lab, s.lab) * 10) / 10, score: 0 })).sort((a, b) => a.dE - b.dE), x => x.spray).slice(0, limit);
     }
     let q = words(query);
     if (!q) return [];
@@ -224,9 +224,9 @@
     let results;
     if (a.match && a.match.hex) {
       const lab = C.hexToLab(a.match.hex);
-      results = dedupe(pool.map(x => ({ x, dE: C.deltaE2000(lab, x.lab) })).sort((p, q) => p.dE - q.dE || rank(p.x) - rank(q.x)), r => r.x).slice(0, n)
+      results = dedupe(pool.map(x => ({ x, dE: C.deltaEMatch(lab, x.lab) })).sort((p, q) => p.dE - q.dE || rank(p.x) - rank(q.x)), r => r.x).slice(0, n)
         .map(r => pick(r.x, a, [closeTo(r.dE, a.match.name || '#' + a.match.hex)]));
-      results.forEach((r, i) => { r.dE = Math.round(C.deltaE2000(lab, r.lab) * 10) / 10; r.role = i === 0 ? 'Closest' : closeness(r.dE); });
+      results.forEach((r, i) => { r.dE = Math.round(C.deltaEMatch(lab, r.lab) * 10) / 10; r.role = i === 0 ? 'Closest' : closeness(r.dE); });
     } else {
       const fams = (a.families || []).filter(f => FAMILIES[f]);
       if (fams.length) pool = pool.filter(x => fams.includes(x.family));

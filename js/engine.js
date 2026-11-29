@@ -1353,7 +1353,7 @@
         if (!collectionOn(c, opts.collections)) continue;
         if (c.id === color.id) continue;
         if (Math.abs(c.L - color.L) > bestD * 1.6 + 1) continue; // cheap prune: lightness alone already too far
-        const d = C.deltaE2000(color.lab, c.lab);
+        const d = C.deltaEMatch(color.lab, c.lab);
         if (d < bestD) { bestD = d; best = c; }
       }
       if (best) out.push({ color: best, dE: Math.round(bestD * 10) / 10, label: C.matchLabel(bestD) });
@@ -1379,7 +1379,7 @@
   }
   function nearestInBrand(lab, brandId, filter, n) {
     const list = (INDEX.byBrand[brandId] || []).filter(c => !(c.flags & F.DISC) && (!filter || filter(c)));
-    return list.map(c => ({ c, d: C.deltaE2000(lab, c.lab) })).sort((x, y) => x.d - y.d).slice(0, n || 1).map(x => x.c);
+    return list.map(c => ({ c, d: C.deltaEMatch(lab, c.lab) })).sort((x, y) => x.d - y.d).slice(0, n || 1).map(x => x.c);
   }
   function labFromLch(L, Cc, h) { const r = h * Math.PI / 180; return [L, Cc * Math.cos(r), Cc * Math.sin(r)]; }
   function pairings(color, opts) {
@@ -1410,7 +1410,7 @@
     const pool = INDEX.colors.filter(c => (!opts.brands || opts.brands[c.brand] !== false) && (!(c.flags & F.DISC) || opts.showDiscontinued));
     if (hex) {
       const lab = C.hexToLab(hex[0]);
-      return pool.map(c => ({ c, d: C.deltaE2000(lab, c.lab) })).sort((x, y) => x.d - y.d).slice(0, opts.limit || 40).map(x => ({ color: x.c, dE: Math.round(x.d * 10) / 10 }));
+      return pool.map(c => ({ c, d: C.deltaEMatch(lab, c.lab) })).sort((x, y) => x.d - y.d).slice(0, opts.limit || 40).map(x => ({ color: x.c, dE: Math.round(x.d * 10) / 10 }));
     }
     let nq = normalize(q);
     // strip a leading brand word or prefix ("sw 7029", "bm oc 17", "behr swiss coffee")
@@ -1500,7 +1500,7 @@
       if ((x.flags & F.DISC) || (opts.skip && opts.skip.has(x.id)) || (opts.ok && !opts.ok(x))) continue;
       const dL = x.lab[0] - target[0]; if (dL > 22 || dL < -22) continue;   // far off: skip the slower math
       if (!ok(x)) continue;
-      const d = C.deltaE2000(target, x.lab); if (d < bd) { bd = d; best = x; }
+      const d = C.deltaEMatch(target, x.lab); if (d < bd) { bd = d; best = x; }
     }
     return best;
   }

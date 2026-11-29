@@ -789,3 +789,31 @@ test('bulbs by number: the slider’s 2100K to 6000K, the four named bulbs kept,
   for (let k2 = 2100; k2 <= 6000; k2 += 300) { const v = rb(k2); assert.ok(v <= last + 0.5, `${k2}K is warmer than the one before it`); last = v; }
   assert.ok(rb(2100) - rb(6000) > 40, 'a real spread from candle-warm to daylight');
 });
+
+test('vivid purples get purples in each brand, not dull blue-grays or vivid blues', () => {
+  const ok = hex => C.linToOklab(C.hexToLinear(hex));
+  const chroma = o => Math.hypot(o[1], o[2]), hue = o => (Math.atan2(o[2], o[1]) * 180 / Math.PI + 360) % 360;
+  const off = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+  for (const hx of ['8000FF', '9B30FF', 'A020F0', '6A0DAD', '7B2CBF', '4B0082', '663399', '9966CC']) {
+    const q = ok(hx);
+    const byBrand = Object.fromEntries(E.closestByBrand(hx, {}).map(r => [r.color.brand, r.color]));
+    for (const b of ['sw', 'bm', 'behr', 'ppg', 'valspar', 'de']) {
+      const c = byBrand[b]; assert.ok(c, `#${hx} ${b}`);
+      const o = ok(c.hex);
+      assert.ok(chroma(o) > 0.05, `#${hx} in ${b}: ${c.name} #${c.hex} is gray`);
+      assert.ok(off(hue(q), hue(o)) < 25, `#${hx} in ${b}: ${c.name} #${c.hex} is another hue`);
+    }
+  }
+});
+test('the closest-color measure is CIEDE2000 itself for colors that are close', () => {
+  const all = E.getIndex().colors;
+  let n = 0;
+  for (let i = 0; i < all.length && n < 3000; i += 7) {
+    const a = all[i], b = all[(i * 31 + 17) % all.length], d = C.deltaE2000(a.lab, b.lab);
+    if (d >= 4) continue;
+    n++; assert.equal(C.deltaEMatch(a.lab, b.lab), d, `${a.name} / ${b.name}`);
+  }
+  assert.ok(n > 50, n + ' close pairs');
+  // and never less than CIEDE2000, so a far color can't come out closer than it did
+  for (let i = 0; i < 2000; i++) { const a = all[(i * 13) % all.length], b = all[(i * 101 + 5) % all.length]; assert.ok(C.deltaEMatch(a.lab, b.lab) >= C.deltaE2000(a.lab, b.lab)); }
+});
