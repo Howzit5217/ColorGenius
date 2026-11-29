@@ -817,7 +817,7 @@ test('the closest-color measure is CIEDE2000 itself for colors that are close', 
   // far apart, lightness counts up to a third less, so a far color is never more than a third closer than it was
   for (let i = 0; i < 2000; i++) { const a = all[(i * 13) % all.length], b = all[(i * 101 + 5) % all.length]; assert.ok(C.deltaEMatch(a.lab, b.lab) >= C.deltaE2000(a.lab, b.lab) / 1.5); }
 });
-test('vivid greens and blues get vivid colors of their own hue in each big brand', () => {
+test('vivid greens, blues, reds, oranges and yellows get colors of their own hue in each big brand', () => {
   const ok = hex => C.linToOklab(C.hexToLinear(hex));
   const chroma = o => Math.hypot(o[1], o[2]), hue = o => (Math.atan2(o[2], o[1]) * 180 / Math.PI + 360) % 360;
   const off = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
@@ -838,4 +838,10 @@ test('vivid greens and blues get vivid colors of their own hue in each big brand
   // the neon greens: a vivid green, not a pale lime
   const bm = E.closestByBrand('00FF00', {}).find(r => r.color.brand === 'bm').color;
   assert.ok(chroma(ok(bm.hex)) > 0.16, `${bm.name} #${bm.hex}`);
+  // reds, oranges and yellows (paint reaches most of these, so they're close as well as the right hue)
+  check(['FF0000', 'DC143C', 'B22222', '8B0000', 'FF6347', 'FF4500', 'FF7F50', 'FF8C00', 'FFA500', 'FFC000', 'FFD700', 'FFFF00', 'FFEA00'], ['sw', 'bm', 'behr', 'ppg', 'valspar', 'de'], 15);
+  for (const [hx, within] of [['FFA500', 1], ['FFB000', 2], ['FFD700', 2.5], ['FF8C00', 3], ['DC143C', 5]]) {
+    const top = E.closestByBrand(hx, {})[0];
+    assert.ok(top.dE < within, `#${hx}: ${top.color.name} ${top.dE}`);
+  }
 });
