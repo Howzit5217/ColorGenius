@@ -43,7 +43,7 @@ The quick questions (about six):
 
 **Try Before You Buy** (under the results): the top three colors (your pick from Help Me Pick One first), each with a box to tick, and **Add Samples to Project**, which puts a sample of each on the project (or adds a sample to a color already on it). **How to Test a Sample** says how: two coats on a big poster board or the wall, dry first, every wall at every time of day, next to what's staying, away from the old color, and a day or two to decide. Every color's own page has **Add a Sample** too. A line that's only samples doesn't need a sheen for the paint desk ticket.
 
-Colors come from about 65,000 colors across 36 brands from the US, Canada, the UK, Europe, Australia and New Zealand, South Africa, India and Southeast Asia, spread out so you don't get six versions of the same beige. Each has reasons it fits and its Light Reflectance (LRV: how much light the color bounces back, from 0 for black to 100 for white).
+Colors come from about 71,000 colors across 40 brands from the US, Canada, the UK, Europe, Brazil, Australia and New Zealand, South Africa, India and Southeast Asia, spread out so you don't get six versions of the same beige. Each has reasons it fits and its Light Reflectance (LRV: how much light the color bounces back, from 0 for black to 100 for white).
 
 ## Stain Colors
 
@@ -283,9 +283,13 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 | Little Greene (UK) | 257 | Calculated | PaintDB |
 | Dulux (UK / Ireland) | 1,032 | Calculated | PaintDB |
 | Crown (UK) | 1,164 | Calculated | PaintDB |
+| Dulux Valentine (France) | 889 | Calculated | duluxvalentine.com colour pages |
+| Flexa (Netherlands) | 1,028 | Calculated | flexa.nl colour pages |
 | Dulux Australia (also New Zealand) | 4,974 | Brand | dulux.com.au Colour Atlas |
 | Plascon (South Africa) | 1,775 | Calculated | plascon.co.za colour list |
 | Sico (Canada) | 1,707 | Calculated | sico.ca colour families |
+| Coral (Brazil) | 2,182 | Calculated | coral.com.br colour pages |
+| Suvinil (Brazil) | 1,788 | Calculated | suvinil.com.br colour pages |
 | Jotun (Norway, sold worldwide) | 1,133 | Calculated | PaintDB |
 | Tikkurila (Finland) | 2,446 | Calculated | PaintDB |
 | Caparol (Germany) | 1,613 | Calculated | PaintDB |
@@ -300,7 +304,13 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 
 Brands from outside the US are in Settings → Brands → International, switched off until a store turns them on. Search also knows every brand by name (`plascon moody blue`, `sico london cab`, `dulux vivid white`).
 
-Also looked at, but not included because their websites don't show the whole palette in a form that can be read (or block automated reading), and no open list of their colors was found: Haymes, Taubmans, Wattyl, Boysen, Comex, Suvinil, Dulux Valentine, Coral, Flexa and Sikkens.
+**Brands' own color pages:** Dulux Valentine, Coral, Flexa and Suvinil have a page for each color on their websites, listed in the site's public site map, with the color's value on the page. `tools/fetch/color_pages_fetch.mjs` reads them a few at a time with a pause. A color sold in several product ranges has a page in each, so it's kept once (same name and color). Their names were checked against their colors in French, Portuguese and Dutch (vert, azul, rood…), and fewer than 2% didn't fit, about the same as the brands with official files. The code is the brand's own: Suvinil's color code (like K149), and AkzoNobel's color number for Dulux Valentine, Coral and Flexa, whose colors go by name. A Flexa color's page shows the Flexa range it's from as its collection.
+
+Also looked at, but not included:
+
+- **Taubmans, Haymes and Wattyl (Australia):** their websites, and the stores that sell them (Bunnings, Mitre 10), answer automated reading with a "verifying your connection" check. Haymes' color library for architects needs an account.
+- **Comex (Mexico):** its site loads colors with a script, and its color pages carry no values. Stores that sell it list products, not colors.
+- **Boysen (Philippines):** its sites show only each year's trend palette, not the whole range.
 
 **Logos:** every brand shows its own logo in Settings → Brands (`img/brands/<id>.png`). Each one comes from the brand's own website: its icon, or the logo in its page header. Three came from other places. Kelly-Moore and Colorhouse have closed, and Pratt & Lambert's site now goes to Valspar, so theirs are from their old sites as the Internet Archive saved them. Tikkurila's is from Wikimedia Commons, and Benjamin Moore's is a larger copy of its logo from there. Every tile is the same shape (64 by 40, drawn at 3x). A square icon sits in the middle, and a wordmark fills the width. Logos made for a dark header (Resene, Dulux Australia, Plascon) sit on the color the brand shows them on.
 
@@ -330,7 +340,7 @@ Varathane's chip photos can't be read by a browser, so they're averaged with Win
 
 Not included, because the brands don't publish color values in a form that can be read: Behr stains (behr.com blocks automated access), Valspar stains (loaded only through a third-party search service; the PDF color card has no readable names), Thompson's, Ready Seal and Benjamin Moore Arborcoat/Woodluxe (beyond the handful of exterior stain colors in its paint data).
 
-All colors were collected on 2026-11-23, Dulux Australia, Plascon, Sico and Nerolac on 2026-11-24, and the PaintDB brands on 2026-11-29. "Calculated" LRV comes from the color value and is usually within a couple of points of the printed number; the app marks it with an asterisk. Screen colors are each brand's own digital values. Always confirm with a physical chip.
+All colors were collected on 2026-11-23, Dulux Australia, Plascon, Sico and Nerolac on 2026-11-24, and the PaintDB brands, Dulux Valentine, Coral, Flexa and Suvinil on 2026-11-29. "Calculated" LRV comes from the color value and is usually within a couple of points of the printed number; the app marks it with an asterisk. Screen colors are each brand's own digital values. Always confirm with a physical chip.
 
 ## Run it
 
@@ -382,7 +392,7 @@ The tests check the color math against published reference values. The closest-c
 
 ## Updating the colors
 
-`tools/fetch/` has the scripts used to download each brand's public color list (`world_fetch.mjs` reads Dulux Australia, Plascon, Sico and Nerolac). For the PaintDB brands, download https://paintdb.com/data/paintdb-colors.csv into the folder as `paintdb-colors.csv`. A brand with no new download keeps the file it has, so one brand can be added or refreshed on its own. `tools/build-data.mjs` turns those downloads into the files in `data/`:
+`tools/fetch/` has the scripts used to download each brand's public color list (`world_fetch.mjs` reads Dulux Australia, Plascon, Sico and Nerolac). For the PaintDB brands, download https://paintdb.com/data/paintdb-colors.csv into the folder as `paintdb-colors.csv`. `color_pages_fetch.mjs` reads Dulux Valentine, Coral, Flexa, Sikkens and Suvinil (`CONC=3` reads three pages at a time). A brand with no new download keeps the file it has, so one brand can be added or refreshed on its own. `tools/build-data.mjs` turns those downloads into the files in `data/`:
 
 ```
 node tools/build-data.mjs <folder-with-downloads>

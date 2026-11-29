@@ -4446,7 +4446,8 @@
   // Lambert), or from Wikimedia Commons (Tikkurila). Every tile is the same shape, 64x40 drawn at 3x: a square icon
   // sits in the middle, a wordmark fills the width. An imported brand has none, so it shows a few of its colors.
   const BRAND_LOGO = Object.fromEntries(['sw', 'bm', 'behr', 'valspar', 'ppg', 'glidden', 'hgsw', 'dutchboy', 'de', 'dv', 'ck', 'magnolia', 'kilz', 'vista', 'hl', 'colorhouse',
-    'km', 'pl', 'c2', 'resene', 'fb', 'lg', 'duluxuk', 'crown', 'duluxau', 'plascon', 'sico', 'jotun', 'tikkurila', 'caparol', 'hempel', 'nerolac', 'asian', 'berger', 'nippon', 'ral',
+    'km', 'pl', 'c2', 'resene', 'fb', 'lg', 'duluxuk', 'crown', 'duluxval', 'flexa', 'sikkens', 'duluxau', 'plascon', 'sico', 'coral', 'suvinil', 'jotun', 'tikkurila', 'caparol',
+    'hempel', 'nerolac', 'asian', 'berger', 'nippon', 'ral',
     'minwax', 'cabot', 'olympic', 'varathane', 'rustoleum', 'krylon', 'montana'].map(id => [id, id + '.png']).concat([['swstain', 'sw.png']]));
   const logoImg = id => `<span class="brand-logo"><img src="img/brands/${BRAND_LOGO[id]}" alt="" width="64" height="40" loading="lazy" decoding="async"></span>`;
   const brandMark = id => BRAND_LOGO[id] ? logoImg(id) : brandDots(id);

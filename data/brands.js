@@ -313,6 +313,32 @@ window.CG_BRANDS = [
   "active": 1164
  },
  {
+  "id": "duluxval",
+  "name": "Dulux Valentine",
+  "prefix": "",
+  "region": "France",
+  "group": "intl",
+  "source": "duluxvalentine.com colour pages",
+  "mixNote": "Sold at Leroy Merlin, Castorama and paint shops across France. Order by colour name.",
+  "date": "2026-11-29",
+  "lrv": "calculated",
+  "count": 889,
+  "active": 889
+ },
+ {
+  "id": "flexa",
+  "name": "Flexa",
+  "prefix": "",
+  "region": "Netherlands",
+  "group": "intl",
+  "source": "flexa.nl colour pages",
+  "mixNote": "Sold at Praxis, Gamma, Karwei and Hornbach in the Netherlands. Order by colour name.",
+  "date": "2026-11-29",
+  "lrv": "calculated",
+  "count": 1028,
+  "active": 1028
+ },
+ {
   "id": "duluxau",
   "name": "Dulux Australia",
   "prefix": "",
@@ -350,6 +376,32 @@ window.CG_BRANDS = [
   "mixNote": "Sold at RONA and paint stores across Canada. Names are also given in French.",
   "count": 1707,
   "active": 1707
+ },
+ {
+  "id": "coral",
+  "name": "Coral",
+  "prefix": "",
+  "region": "Brazil",
+  "group": "intl",
+  "source": "coral.com.br colour pages",
+  "mixNote": "AkzoNobel’s paint for Brazil, sold at Leroy Merlin and paint shops. Order by colour name.",
+  "date": "2026-11-29",
+  "lrv": "calculated",
+  "count": 2182,
+  "active": 2182
+ },
+ {
+  "id": "suvinil",
+  "name": "Suvinil",
+  "prefix": "",
+  "region": "Brazil",
+  "group": "intl",
+  "source": "suvinil.com.br colour pages",
+  "mixNote": "Sold at Leroy Merlin, Telhanorte and paint shops across Brazil. Order by colour code.",
+  "date": "2026-11-29",
+  "lrv": "calculated",
+  "count": 1788,
+  "active": 1788
  },
  {
   "id": "jotun",

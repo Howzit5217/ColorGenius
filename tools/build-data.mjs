@@ -316,6 +316,32 @@ if (exists('paintdb-colors.csv')) {
   }
 }
 
+// ---------- each brand's own color pages (tools/fetch/color_pages_fetch.mjs) ----------
+// AkzoNobel's Dulux Valentine, Coral, Flexa and Sikkens, and Suvinil: their sites have a page for each color, listed
+// in the site map, that names the color and gives its value. AkzoNobel's own color number is the code.
+const unesc = s => decode(String(s || '').replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))));
+const PAGES = {
+  duluxvalentine: { meta: { id: 'duluxval', name: 'Dulux Valentine', prefix: '', region: 'France', group: 'intl', source: 'duluxvalentine.com colour pages', mixNote: 'Sold at Leroy Merlin, Castorama and paint shops across France. Order by colour name.' },
+    row: c => [c.id, tidy(unesc(c.name)), c.hex] },
+  coral: { meta: { id: 'coral', name: 'Coral', prefix: '', region: 'Brazil', group: 'intl', source: 'coral.com.br colour pages', mixNote: 'AkzoNobel’s paint for Brazil, sold at Leroy Merlin and paint shops. Order by colour name.' },
+    row: c => [c.id, tidy(unesc(c.name)), c.hex] },
+  // "Subtle Red - Pure": the color, then the Flexa range it's from
+  flexa: { meta: { id: 'flexa', name: 'Flexa', prefix: '', region: 'Netherlands', group: 'intl', source: 'flexa.nl colour pages', mixNote: 'Sold at Praxis, Gamma, Karwei and Hornbach in the Netherlands. Order by colour name.' },
+    row: c => [c.id, tidy(unesc(c.name).replace(/\s+-\s+.*$/, '')), c.hex, unesc(c.collection || '')] },
+  sikkens: { meta: { id: 'sikkens', name: 'Sikkens', prefix: '', region: 'Netherlands / Germany', group: 'intl', source: 'sikkens.de colour pages', mixNote: 'AkzoNobel’s trade paint. Colours go by their Sikkens code (like C9.10.50).' },
+    row: c => [unesc(c.name), unesc(c.name), c.hex] },
+  suvinil: { meta: { id: 'suvinil', name: 'Suvinil', prefix: '', region: 'Brazil', group: 'intl', source: 'suvinil.com.br colour pages', mixNote: 'Sold at Leroy Merlin, Telhanorte and paint shops across Brazil. Order by colour code.' },
+    row: c => [c.code, tidy(unesc(c.name)), parseRgb(c.rgb)] },
+};
+for (const [file, cfg] of Object.entries(PAGES)) {
+  if (!exists(`pages/${file}.jsonl`)) continue;
+  // the same color can have a page in each product range it's sold in: it's kept once (same name, same color)
+  const seen = new Set();
+  const rows = readJSONL(`pages/${file}.jsonl`).filter(c => !c.none).map(c => { const [code, name, hex, extra] = cfg.row(c); return [String(code), name, normHex(hex), null, 0, extra || '']; })
+    .filter(r => r[0] && r[1] && r[2] && !seen.has(r[1].toLowerCase() + '|' + r[2]) && seen.add(r[1].toLowerCase() + '|' + r[2]));
+  if (rows.length) emit({ ...cfg.meta, date: today, lrv: 'calculated' }, rows);
+}
+
 if (exists('cn_hl.json')) {
   const rows = readJSON('cn_hl.json').map(c => [String(c.label).trim(), decode(c.name), normHex(c.hex), null, 0, '']);
   emit({ id: 'hl', name: 'Hallman Lindsay', prefix: '', region: 'US (Wisconsin)', group: 'us-more', source: 'public community list (may be a few years old)', date: today, lrv: 'calculated', mixNote: 'Sold in Hallman Lindsay stores in Wisconsin.' }, rows);
@@ -515,7 +541,8 @@ try {
   }
 } catch (e) { /* first build */ }
 const order = ['sw', 'bm', 'behr', 'valspar', 'ppg', 'glidden', 'hgsw', 'dutchboy', 'de', 'dv', 'ck', 'magnolia', 'kilz', 'vista', 'hl', 'colorhouse', 'km', 'pl', 'c2',
-  'resene', 'fb', 'lg', 'duluxuk', 'crown', 'duluxau', 'plascon', 'sico', 'jotun', 'tikkurila', 'caparol', 'hempel', 'nerolac', 'asian', 'berger', 'nippon', 'ral'];
+  'resene', 'fb', 'lg', 'duluxuk', 'crown', 'duluxval', 'flexa', 'sikkens', 'duluxau', 'plascon', 'sico', 'coral', 'suvinil', 'jotun', 'tikkurila', 'caparol', 'hempel',
+  'nerolac', 'asian', 'berger', 'nippon', 'ral'];
 const rank = id => (order.includes(id) ? order.indexOf(id) : order.length - 1.5);   // anything new goes just before RAL
 brands.sort((a, b) => rank(a.id) - rank(b.id));
 if (freshPaint) {
