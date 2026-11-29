@@ -43,7 +43,7 @@ The quick questions (about six):
 
 **Try Before You Buy** (under the results): the top three colors (your pick from Help Me Pick One first), each with a box to tick, and **Add Samples to Project**, which puts a sample of each on the project (or adds a sample to a color already on it). **How to Test a Sample** says how: two coats on a big poster board or the wall, dry first, every wall at every time of day, next to what's staying, away from the old color, and a day or two to decide. Every color's own page has **Add a Sample** too. A line that's only samples doesn't need a sheen for the paint desk ticket.
 
-Colors come from about 71,000 colors across 40 brands from the US, Canada, the UK, Europe, Brazil, Australia and New Zealand, South Africa, India and Southeast Asia, spread out so you don't get six versions of the same beige. Each has reasons it fits and its Light Reflectance (LRV: how much light the color bounces back, from 0 for black to 100 for white).
+Colors come from about 76,000 colors across 41 brands from the US, Canada, the UK, Europe, Brazil, Australia and New Zealand, South Africa, India and Southeast Asia, spread out so you don't get six versions of the same beige. Each has reasons it fits and its Light Reflectance (LRV: how much light the color bounces back, from 0 for black to 100 for white).
 
 ## Stain Colors
 
@@ -285,6 +285,7 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 | Crown (UK) | 1,164 | Calculated | PaintDB |
 | Dulux Valentine (France) | 889 | Calculated | duluxvalentine.com colour pages |
 | Flexa (Netherlands) | 1,028 | Calculated | flexa.nl colour pages |
+| Sikkens (Netherlands / Germany) | 5,256 | Calculated | sikkens.de colour pages |
 | Dulux Australia (also New Zealand) | 4,974 | Brand | dulux.com.au Colour Atlas |
 | Plascon (South Africa) | 1,775 | Calculated | plascon.co.za colour list |
 | Sico (Canada) | 1,707 | Calculated | sico.ca colour families |
@@ -304,7 +305,7 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 
 Brands from outside the US are in Settings → Brands → International, switched off until a store turns them on. Search also knows every brand by name (`plascon moody blue`, `sico london cab`, `dulux vivid white`).
 
-**Brands' own color pages:** Dulux Valentine, Coral, Flexa and Suvinil have a page for each color on their websites, listed in the site's public site map, with the color's value on the page. `tools/fetch/color_pages_fetch.mjs` reads them a few at a time with a pause. A color sold in several product ranges has a page in each, so it's kept once (same name and color). Their names were checked against their colors in French, Portuguese and Dutch (vert, azul, rood…), and fewer than 2% didn't fit, about the same as the brands with official files. The code is the brand's own: Suvinil's color code (like K149), and AkzoNobel's color number for Dulux Valentine, Coral and Flexa, whose colors go by name. A Flexa color's page shows the Flexa range it's from as its collection.
+**Brands' own color pages:** Dulux Valentine, Coral, Flexa, Sikkens and Suvinil have a page for each color on their websites, listed in the site's public site map, with the color's value on the page. `tools/fetch/color_pages_fetch.mjs` reads them a few at a time with a pause. A color sold in several product ranges has a page in each, so it's kept once (same name and color). Their names were checked against their colors in French, Portuguese and Dutch (vert, azul, rood…), and fewer than 2% didn't fit, about the same as the brands with official files. Sikkens' 2,050 NCS colors were also checked against what their codes say (how dark, how strong, which hue). The code is the brand's own: Suvinil's color code (like K149), Sikkens' color code (like C9.10.50, or an NCS or RAL number for colors Sikkens mixes to those systems), and AkzoNobel's color number for Dulux Valentine, Coral and Flexa, whose colors go by name. A Flexa color's page shows the Flexa range it's from as its collection.
 
 Also looked at, but not included:
 
@@ -340,7 +341,7 @@ Varathane's chip photos can't be read by a browser, so they're averaged with Win
 
 Not included, because the brands don't publish color values in a form that can be read: Behr stains (behr.com blocks automated access), Valspar stains (loaded only through a third-party search service; the PDF color card has no readable names), Thompson's, Ready Seal and Benjamin Moore Arborcoat/Woodluxe (beyond the handful of exterior stain colors in its paint data).
 
-All colors were collected on 2026-11-23, Dulux Australia, Plascon, Sico and Nerolac on 2026-11-24, and the PaintDB brands, Dulux Valentine, Coral, Flexa and Suvinil on 2026-11-29. "Calculated" LRV comes from the color value and is usually within a couple of points of the printed number; the app marks it with an asterisk. Screen colors are each brand's own digital values. Always confirm with a physical chip.
+All colors were collected on 2026-11-23, Dulux Australia, Plascon, Sico and Nerolac on 2026-11-24, and the PaintDB brands, Dulux Valentine, Coral, Flexa, Sikkens and Suvinil on 2026-11-29. "Calculated" LRV comes from the color value and is usually within a couple of points of the printed number; the app marks it with an asterisk. Screen colors are each brand's own digital values. Always confirm with a physical chip.
 
 ## Run it
 

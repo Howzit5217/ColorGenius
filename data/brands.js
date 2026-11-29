@@ -339,6 +339,19 @@ window.CG_BRANDS = [
   "active": 1028
  },
  {
+  "id": "sikkens",
+  "name": "Sikkens",
+  "prefix": "",
+  "region": "Netherlands / Germany",
+  "group": "intl",
+  "source": "sikkens.de colour pages",
+  "mixNote": "AkzoNobel’s trade paint. Colours go by their Sikkens code (like C9.10.50).",
+  "date": "2026-11-29",
+  "lrv": "calculated",
+  "count": 5256,
+  "active": 5256
+ },
+ {
   "id": "duluxau",
   "name": "Dulux Australia",
   "prefix": "",
