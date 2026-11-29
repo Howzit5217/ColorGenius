@@ -352,9 +352,20 @@ if (exists('cn_colorhouse.json')) {
 }
 // RAL Classic is a color standard rather than a paint brand: most paint counters can mix it, and it is the usual
 // spec for metal doors, garage doors, railings and commercial jobs.
-if (exists('cn_ral.json')) {
+// Screen colors from tools/fetch/ral_fetch.mjs (Wikipedia's list, which agrees with Sikkens' own RAL colors). The older
+// community list was off by more than 5 for 97 of its 213 colors (Colza Yellow 1021 was #F3DA0B, not #F6B600) and
+// missed four. Names are RAL's English ones, as the app had them, with four spelling slips put right; a color the
+// app didn't have takes Wikipedia's name.
+const RAL_META = { id: 'ral', name: 'RAL Classic', prefix: 'RAL', region: 'International standard', group: 'standard', date: today, lrv: 'calculated', mixNote: 'A color standard, not a brand. Most paint counters can mix RAL colors; screen values are approximate.' };
+const RAL_NAME_FIX = { 2012: 'Salmon Orange', 2017: 'RAL Orange', 3026: 'Luminous Bright Red', 5003: 'Sapphire Blue', 5007: 'Brilliant Blue' };
+if (exists('wiki_ral.json')) {
+  const had = new Map();
+  try { const t = fs.readFileSync(path.join(OUT, 'colors', 'ral.js'), 'utf8'); for (const r of JSON.parse(t.slice(t.indexOf('= [') + 2, t.lastIndexOf(']') + 1))) had.set(String(r[0]), r[1]); } catch (e) { /* first build */ }
+  const rows = readJSON('wiki_ral.json').map(c => [c.code, RAL_NAME_FIX[c.code] || had.get(c.code) || titleCase(c.name.replace(/\bor\b.*$/, '')), normHex(c.hex), null, 0, 'RAL Classic']);
+  emit({ ...RAL_META, source: 'Wikipedia’s list of RAL colours (sRGB values, checked against Sikkens’ RAL colors)' }, rows);
+} else if (exists('cn_ral.json')) {
   const rows = readJSON('cn_ral.json').map(c => [String(c.label).trim(), decode(c.name), normHex(c.hex), null, 0, 'RAL Classic']);
-  emit({ id: 'ral', name: 'RAL Classic', prefix: 'RAL', region: 'International standard', group: 'standard', source: 'public community list of the RAL Classic chart', date: today, lrv: 'calculated', mixNote: 'A color standard, not a brand. Most paint counters can mix RAL colors; screen values are approximate.' }, rows);
+  emit({ ...RAL_META, source: 'public community list of the RAL Classic chart' }, rows);
 }
 
 // Wood stains: Minwax, from the same Sherwin-Williams color service as Valspar and HGTV Home. Each stain is

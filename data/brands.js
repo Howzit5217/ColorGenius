@@ -526,11 +526,11 @@ window.CG_BRANDS = [
   "prefix": "RAL",
   "region": "International standard",
   "group": "standard",
-  "source": "public community list of the RAL Classic chart",
-  "date": "2026-11-23",
+  "date": "2026-11-29",
   "lrv": "calculated",
   "mixNote": "A color standard, not a brand. Most paint counters can mix RAL colors; screen values are approximate.",
-  "count": 213,
-  "active": 213
+  "source": "Wikipedia’s list of RAL colours (sRGB values, checked against Sikkens’ RAL colors)",
+  "count": 217,
+  "active": 217
  }
 ];

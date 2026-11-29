@@ -299,7 +299,7 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 | Asian Paints (India) | 2,221 | Calculated | PaintDB |
 | Berger Paints (India) | 1,575 | Calculated | PaintDB |
 | Nippon Paint (Singapore / Malaysia) | 2,720 | Calculated | PaintDB |
-| RAL Classic (color standard) | 213 | Calculated | Public list of the RAL Classic chart |
+| RAL Classic (color standard) | 217 | Calculated | Wikipedia's list of RAL colours, checked against Sikkens' RAL colors |
 
 **PaintDB:** colors marked PaintDB are from [PaintDB](https://paintdb.com/about)'s open color data, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It's for brands whose own sites don't give their colors in a form that can be read. Before a brand was added, its colors were checked against the brand's own site where the site shows them (Dulux UK matched exactly; Tikkurila, Pratt & Lambert, C2 and Kelly-Moore within a shade or two), and its names against its colors. PaintDB's Nerolac and Resene didn't pass (names paired with the wrong colors), so those stay as the brands' own lists. Some names were tidied: Jotun's and Nippon's all-capital names, Little Greene's lower-case ones, and a stray letter in front of some Kelly-Moore and Asian Paints names. Tikkurila, Hempel and many Crown colors go by their code only, so the code is also the name.
 
@@ -312,6 +312,8 @@ Also looked at, but not included:
 - **Taubmans, Haymes and Wattyl (Australia):** their websites, and the stores that sell them (Bunnings, Mitre 10), answer automated reading with a "verifying your connection" check. Haymes' color library for architects needs an account.
 - **Comex (Mexico):** its site loads colors with a script, and its color pages carry no values. Stores that sell it list products, not colors.
 - **Boysen (Philippines):** its sites show only each year's trend palette, not the whole range.
+
+**RAL Classic:** RAL doesn't publish a table of screen colors, and its color pages are closed to automated reading, so the values come from Wikipedia's [List of RAL colours](https://en.wikipedia.org/wiki/List_of_RAL_colours) (`tools/fetch/ral_fetch.mjs`). They agree with Sikkens' own colors for the 188 RAL colors it mixes (a median color difference of 2.2, 174 of them under 5). The older public list the app had before was off by more than 5 for 97 of its 213 colors (Colza Yellow 1021 was #F3DA0B, not #F6B600). It was also missing RAL 2017, 6031, 6039 and 9012, and had four names misspelled.
 
 **Logos:** every brand shows its own logo in Settings → Brands (`img/brands/<id>.png`). Each one comes from the brand's own website: its icon, or the logo in its page header. Three came from other places. Kelly-Moore and Colorhouse have closed, and Pratt & Lambert's site now goes to Valspar, so theirs are from their old sites as the Internet Archive saved them. Tikkurila's is from Wikimedia Commons, and Benjamin Moore's is a larger copy of its logo from there. Every tile is the same shape (64 by 40, drawn at 3x). A square icon sits in the middle, and a wordmark fills the width. Logos made for a dark header (Resene, Dulux Australia, Plascon) sit on the color the brand shows them on.
 
