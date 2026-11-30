@@ -20,6 +20,19 @@ function rules(text) {
   return out;
 }
 
+test('the blue focus ring stays off titles, and off buttons unless Tab is being used', () => {
+  const all = rules(css), find = sel => all.find(r => r.selector === sel);
+  // text that takes focus only to be read aloud, in browsers with and without :focus-visible
+  assert.match((find('[tabindex="-1"]:focus') || {}).body || '', /outline:\s*none/);
+  assert.match((find('html:not(.keys) :focus:not(input):not(textarea):not(select)') || {}).body || '', /outline:\s*none/);
+  // getting around with the keyboard still shows it
+  assert.match((find(':focus-visible') || {}).body || '', /outline:\s*3px solid var\(--focus\)/);
+  const app = read('js/app.js');
+  assert.match(app, /e\.key === 'Tab'\) document\.documentElement\.classList\.add\('keys'\)/);
+  assert.match(app, /'pointerdown', \(\) => document\.documentElement\.classList\.remove\('keys'\)/);
+  // every title the app moves focus to is one of those
+  for (const id of ['qTitle', 'obTitle']) assert.ok(new RegExp(`id="${id}" tabindex="-1"|\\$\\('#${id}'\\); if \\(h\\) \\{ h\\.tabIndex = -1`).test(app), id);
+});
 test('stylesheet: newer CSS always has a fallback', () => {
   const all = rules(css);
   for (const r of all) {

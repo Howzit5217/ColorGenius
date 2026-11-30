@@ -81,6 +81,12 @@ h3 { font-size: 1.15rem; line-height: 1.3; font-weight: 700; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
 :focus:not(:focus-visible) { outline: none; }
+/* The blue ring is for getting around with Tab (html.keys, set in app.js): a tap, a click or Enter never leaves one on a
+   button. Typing boxes keep theirs. Text that only takes focus so it's read aloud (a page's title) never gets one. */
+html:not(.keys) :focus:not(input):not(textarea):not(select) { outline: none; }
+[tabindex="-1"]:focus { outline: none; }
+/* a quick double tap on a button doesn't select (highlight) its words */
+button, summary { -webkit-user-select: none; user-select: none; }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--primary); color: var(--on-primary); padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 700; }
 .skip-link:focus { top: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

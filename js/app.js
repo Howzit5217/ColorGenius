@@ -4398,6 +4398,9 @@
     if (e.target.id === 'modal' || x) { if (!(x && x.closest('.modal-foot')) && askClose()) return; closeModal(); }
     else if (e.target.closest('[data-go]')) closeModal();
   });
+  // the focus ring shows from a press of Tab until the next tap or click (html.keys in the stylesheet)
+  window.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('keys'); }, true);
+  window.addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (!$('#present').hidden) { closePresent(); return; }
