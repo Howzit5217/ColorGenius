@@ -5,7 +5,8 @@
 // Row format in every color file: [code, name, hex, lrv, flags, extra]
 //   flags bit 1 = interior, 2 = exterior (neither set = brand didn't say),
 //         4 = discontinued, 8 = LRV calculated from the color (brand didn't publish one),
-//         16 = (unused; was "popular"), 32 = on the in-store chip display
+//         16 = (unused; was "popular"), 32 = on the in-store chip display,
+//         64 = not verified: from an outside list, not checked against the brand (the app labels these)
 //   extra = strip locator or collection, when the brand gives one
 
 import fs from 'fs';
@@ -17,7 +18,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const OUT = path.join(ROOT, 'data');
 fs.mkdirSync(path.join(OUT, 'colors'), { recursive: true });
 
-const F = { INT: 1, EXT: 2, DISC: 4, LRV_EST: 8, POPULAR: 16, RACK: 32 };
+const F = { INT: 1, EXT: 2, DISC: 4, LRV_EST: 8, POPULAR: 16, RACK: 32, UNVER: 64 };
 const raw = p => path.join(RAW, p);
 const exists = p => fs.existsSync(raw(p));
 const readJSON = p => JSON.parse(fs.readFileSync(raw(p), 'utf8'));
@@ -251,7 +252,7 @@ if (exists('intl/nerolac.json')) {
 // For brands whose own websites don't give their colors in a form that can be read. Download
 // https://paintdb.com/data/paintdb-colors.csv into the folder as paintdb-colors.csv. These brands have had very little
 // checking (one color each for six of them, none for the other seven); the README lists what was compared and what
-// didn't agree. PaintDB's LRVs are worked out from the color, so they're marked as calculated. Its "interior /
+// didn't agree. So every one of their colors is marked not verified. PaintDB's LRVs are worked out from the color, so they're marked as calculated. Its "interior /
 // exterior" is only real for Jotun.
 function parseCsv(t) {
   const rows = []; let row = [], f = '', q = false;
@@ -269,7 +270,7 @@ const allCaps = s => /[A-Z]/.test(s) && !/[a-z]/.test(s);
 const tidy = s => (allCaps(s) || !/[A-Z]/.test(s) ? titleCase(s) : s);   // "ACTIVE GREEN" → "Active Green"
 const sameAsCode = (c, n) => n.toUpperCase().replace(/\s+/g, '') === c.toUpperCase().replace(/\s+/g, '');
 const PAINTDB = {
-  'kelly-moore': { meta: { id: 'km', name: 'Kelly-Moore', prefix: '', region: 'US (West)', group: 'us-more', mixNote: 'Kelly-Moore closed its stores in 2023. Most paint counters can still match its colors.' },
+  'kelly-moore': { meta: { id: 'km', name: 'Kelly-Moore', prefix: '', region: 'US (West)', group: 'us-more', mixNote: 'Kelly-Moore closed in January 2024. Most paint counters can still match its colors.' },
     // its short-numbered colors (71, 1-1) start with a stray letter ("A Adirondack", "K Cream Dream")
     row: c => [c.code, /^\d+(-\d+)?$/.test(c.code) ? c.name.replace(/^[A-Z]\s+(?=[A-Z])/, '') : c.name] },
   'pratt-and-lambert': { meta: { id: 'pl', name: 'Pratt & Lambert', prefix: '', region: 'US', group: 'us-more', mixNote: 'A Sherwin-Williams brand, sold at independent paint and hardware stores.' } },
@@ -300,7 +301,7 @@ if (exists('paintdb-colors.csv')) {
       code = decode(code); name = decode(name);
       if (!sameAsCode(code, name)) name = tidy(name);   // a code used as the name stays as it is ("A0240K")
       if (!code || !name) continue;
-      rows.push([code, name, hex, null, cfg.flags ? cfg.flags(c) : 0, '']);
+      rows.push([code, name, hex, null, F.UNVER | (cfg.flags ? cfg.flags(c) : 0), '']);
     }
     if (rows.length) emit({ ...cfg.meta, source: PDB_SRC, date: today, lrv: 'calculated' }, rows);
   }
@@ -309,7 +310,7 @@ if (exists('paintdb-colors.csv')) {
   if (!exists('intl/cn_fb.json') && fs.existsSync(fbFile)) {
     const t = fs.readFileSync(fbFile, 'utf8'), have = JSON.parse(t.slice(t.indexOf('= [') + 2, t.lastIndexOf(']') + 1));
     const codes = new Set(have.map(r => String(r[0]).toUpperCase()));
-    const add = all.filter(x => x.brand_slug === 'farrow-and-ball').map(c => [c.code.replace(/^No\.\s*/, ''), tidy(decode(c.name)), normHex(c.hex), null, 0, ''])
+    const add = all.filter(x => x.brand_slug === 'farrow-and-ball').map(c => [c.code.replace(/^No\.\s*/, ''), tidy(decode(c.name)), normHex(c.hex), null, F.UNVER, ''])
       .filter(r => r[2] && !codes.has(r[0].toUpperCase()));
     if (add.length) emit({ id: 'fb', name: 'Farrow & Ball', prefix: 'No.', region: 'UK', group: 'intl', source: `public community list, plus ${add.length} newer colors from ${PDB_SRC}`, date: today, lrv: 'calculated', mixNote: '' }, have.concat(add));
   }

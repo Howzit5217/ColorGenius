@@ -4,7 +4,7 @@
   'use strict';
   const C = root.CG && root.CG.color ? root.CG.color : (typeof require !== 'undefined' ? require('./color.js') : null);
 
-  const F = { INT: 1, EXT: 2, DISC: 4, LRV_EST: 8, POPULAR: 16, RACK: 32 };
+  const F = { INT: 1, EXT: 2, DISC: 4, LRV_EST: 8, POPULAR: 16, RACK: 32, UNVER: 64 };
 
   // ---------------- question content ----------------
   // Sheens from least to most shine. Gloss ranges are typical 60-degree gloss units and vary by brand.

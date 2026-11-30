@@ -214,7 +214,7 @@ window.CG_BRANDS = [
   "prefix": "",
   "region": "US (West)",
   "group": "us-more",
-  "mixNote": "Kelly-Moore closed its stores in 2023. Most paint counters can still match its colors.",
+  "mixNote": "Kelly-Moore closed in January 2024. Most paint counters can still match its colors.",
   "source": "PaintDB open color data (paintdb.com, CC BY 4.0)",
   "date": "2026-11-29",
   "lrv": "calculated",

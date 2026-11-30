@@ -60,6 +60,7 @@
     [/^Sent to (.+)$/, m => `Enviado a ${m[1]}`],
     [/^About [\d,.]+ (?:sq ft|ft of|pairs of)/, m => FRAG.reduce((s, [re, to]) => s.replace(re, to), m.input)],
     [/^Coverage is about ([\d,]+) sq ft per gallon for this job\.(.*)$/, m => `El rendimiento es de unos ${m[1]} pies² por galón para este trabajo.${m[2] ? ' ' + part(m[2].trim()) : ''}`],
+    [/^([\d,]+) not verified$/, m => `${m[1]} sin verificar`],
     [/^([\d,]+) colors?$/, m => `${m[1]} ${m[1] === '1' ? 'color' : 'colores'}`],
     [/^Codes like (.+)$/, m => `Códigos como ${m[1]}`],
     [/^Numbered (.+)$/, m => `Numerados ${m[1]}`],

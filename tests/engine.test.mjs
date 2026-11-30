@@ -93,6 +93,21 @@ test('every paint, stain and spray paint brand has its own logo tile', () => {
   // no logo file is left over from a brand that's gone
   for (const f of fs.readdirSync(path.join(ROOT, 'img/brands'))) assert.ok(ids.includes(f.replace(/\.png$/, '')) || f === 'sw.png', `${f} belongs to a brand`);
 });
+test('every color from PaintDB is marked not verified, and only those', () => {
+  const PAINTDB = ['km', 'pl', 'c2', 'lg', 'duluxuk', 'crown', 'jotun', 'tikkurila', 'caparol', 'hempel', 'asian', 'berger', 'nippon'];
+  assert.deepEqual(window.CG_BRANDS.filter(b => /^PaintDB/.test(b.source)).map(b => b.id).sort(), PAINTDB.slice().sort());
+  for (const b of window.CG_BRANDS) {
+    const all = E.getIndex().byBrand[b.id], n = all.filter(c => c.flags & E.F.UNVER).length;
+    assert.equal(n, b.id === 'fb' ? 150 : PAINTDB.includes(b.id) ? all.length : 0, b.id);   // Farrow & Ball: its 150 newer colors
+    if (n) assert.ok(/PaintDB/.test(b.source), `${b.id} says where they're from`);
+  }
+  assert.ok(Object.values(E.F).every((v, i, a) => a.indexOf(v) === i), 'every flag has its own bit');
+});
+test('wherever the app writes a paint color’s brand and code, it can also say Not verified', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  for (const s of ['${unverTag(c)}</span></span><span class="end">', '${esc(E.codeLabel(c))}${unverTag(c)}</span></span></button>`;', '${unverTag(x.color)}</span></span></button>`;', '${unverTag(r.c)}</span></button>',
+    "${stain ? '' : unverNote(r.color)}", '</h2>${unverNote(c)}', '</div></div>${unverNote(color)}', '${brandUnver(b.id)}</span></div><button', "x.kind === 'paint' ? unverTag(E.findColor(x.ref))"]) assert.ok(app.includes(s), s);
+});
 test('all US national brands are loaded with full palettes', () => {
   const min = { sw: 1700, bm: 3500, behr: 4000, valspar: 1500, ppg: 3000, glidden: 3000, hgsw: 850, dutchboy: 1200, de: 2000, dv: 1200, ck: 1300, magnolia: 150, hl: 1400, colorhouse: 120, ral: 200 };
   for (const [id, n] of Object.entries(min)) assert.ok((E.getIndex().byBrand[id] || []).length >= n, `${id} has ${(E.getIndex().byBrand[id] || []).length}`);

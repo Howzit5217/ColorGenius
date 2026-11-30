@@ -275,7 +275,7 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 | Vista Paint | 2,785 | Calculated | Older public list |
 | Hallman Lindsay | 1,469 | Calculated | Older public list |
 | Colorhouse | 128 | Calculated | Older public list |
-| Kelly-Moore (closed its stores in 2023) | 3,785 | Calculated | PaintDB |
+| Kelly-Moore (closed in January 2024) | 3,785 | Calculated | PaintDB |
 | Pratt & Lambert | 1,002 | Calculated | PaintDB |
 | C2 Paint | 496 | Calculated | PaintDB |
 | Resene | 2,041 | Calculated | Resene official swatch file |
@@ -301,7 +301,7 @@ The Email buttons can send from the site's own do-not-reply address. It uses [Em
 | Nippon Paint (Singapore / Malaysia) | 2,720 | Calculated | PaintDB |
 | RAL Classic (color standard) | 217 | Calculated | Wikipedia's list of RAL colours, checked against Sikkens' RAL colors |
 
-**PaintDB:** colors marked PaintDB are from [PaintDB](https://paintdb.com/about)'s open color data, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It's for brands whose own sites don't give their colors in a form that can be read. These brands have had very little checking, so confirm any match with a real chip:
+**PaintDB:** colors marked PaintDB are from [PaintDB](https://paintdb.com/about)'s open color data, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It's for brands whose own sites don't give their colors in a form that can be read. These brands have had very little checking, so the app labels every one of their colors **Not verified**, the 150 newer Farrow & Ball colors included: in lists, results, the color's page, Look Up, projects, Settings and setup. The label doesn't change what's picked or how colors are matched (`flags` bit 64 in the data). Here is what was compared:
 
 - **Compared with the brand's own site, one color each:** Dulux (UK)'s Timeless is the same. Jotun's Classic White is 2.1 apart (#F0EFEA on Jotun's site). C2's A Cappella doesn't agree: C2's page gives it an LRV of 74.2, and PaintDB's color works out to 45. For Tikkurila's F300, a color close to it is on the page, but it wasn't confirmed to be that swatch.
 - **Compared with another color site, not the brand's, one color each:** Pratt & Lambert and Kelly-Moore. Both agreed.

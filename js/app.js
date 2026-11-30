@@ -1911,7 +1911,7 @@
     const n = partNow(), pp = partPick, c = n.color;
     const mine = c && pp.c && c.id === pp.c.id;
     const note = mine ? 'The color you’re looking at' : `On the ${PARTS[pp.group].label.toLowerCase()} now`;
-    return `<span class="adj-sw" ${swStyle(n.hex)}></span><span class="adj-tx"><em>${esc(note)}</em><b>${esc(c ? c.name : (n.own && n.own.name) || '#' + n.hex)}</b>${c ? `<small>${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}</small>` : ''}</span><button type="button" class="btn small ghost adj-undo" data-adj-undo="1" aria-label="Undo"${pp.hist.length ? '' : ' disabled'}>${ic('undo', 18)}<span class="adj-undo-w">Undo</span></button>`;
+    return `<span class="adj-sw" ${swStyle(n.hex)}></span><span class="adj-tx"><em>${esc(note)}</em><b>${esc(c ? c.name : (n.own && n.own.name) || '#' + n.hex)}</b>${c ? `<small>${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}${unverTag(c)}</small>` : ''}</span><button type="button" class="btn small ghost adj-undo" data-adj-undo="1" aria-label="Undo"${pp.hist.length ? '' : ' disabled'}>${ic('undo', 18)}<span class="adj-undo-w">Undo</span></button>`;
   }
   // a brand color that isn't the one being looked at can go on the project, or be opened on its own
   function adjActHtml() {
@@ -2409,7 +2409,7 @@
     const flag = '';
     if (kind === 'stain') return `<button type="button" class="pick" data-pick="${esc(id)}" aria-pressed="${on}"><span class="sw">${SC.woodCv({ sp: R.wood, stain: stainSpec(r), split: 0.3, w: 360, h: 190, cm: 0.2, seed: 7 + (i % 3), sheen: 0.5, label: `${r.name} on ${spLabel(R.wood)}` })}${flag}${state.duelPick === id ? '<span class="yours">Your Pick</span>' : ''}</span><span class="txt"><span class="role">${esc(r.role || '')}</span><span class="nm">${esc(r.name)}</span><span class="cd">${esc(sBrand(r))} ${esc(sCode(r) === S.TYPES[r.type] ? '' : sCode(r))}</span></span></button>`;
     const c = r.color;
-    return `<button type="button" class="pick" data-pick="${esc(id)}" aria-pressed="${on}"><span class="sw" ${swStyle(c.hex)}>${flag}${state.duelPick === id ? '<span class="yours">Your Pick</span>' : ''}</span><span class="txt"><span class="role">${esc(r.role || '')}</span><span class="nm">${esc(c.name)}</span><span class="cd">${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}</span></span></button>`;
+    return `<button type="button" class="pick" data-pick="${esc(id)}" aria-pressed="${on}"><span class="sw" ${swStyle(c.hex)}>${flag}${state.duelPick === id ? '<span class="yours">Your Pick</span>' : ''}</span><span class="txt"><span class="role">${esc(r.role || '')}</span><span class="nm">${esc(c.name)}</span><span class="cd">${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}${unverTag(c)}</span></span></button>`;
   }
   function fillChosen(kind) {
     const R = state.results[kind], el = $('#chosen'); if (!R || !el) return;
@@ -2421,7 +2421,7 @@
     const w = stain ? null : changedTo('resScene', r.color);
     if (w) {
       const c = w.color, on = session.items.some(x => x.ref === c.id);
-      el.innerHTML = `<div class="chosen-top"><span class="chosen-sw" ${swStyle(c.hex)}></span><div><h2>${esc(c.name)}</h2><p class="meta">${esc(`${brandName(c.brand)} ${E.codeLabel(c)}${settings.showLrv ? ` · LRV ${c.lrv}` : ''}`)}</p></div></div>
+      el.innerHTML = `<div class="chosen-top"><span class="chosen-sw" ${swStyle(c.hex)}></span><div><h2>${esc(c.name)}</h2><p class="meta">${esc(`${brandName(c.brand)} ${E.codeLabel(c)}${settings.showLrv ? ` · LRV ${c.lrv}` : ''}`)}</p></div></div>${unverNote(c)}
       <p class="muted chosen-was"><span>Changed in the picture from</span> <b>${esc(r.color.name)}</b></p>
       <div class="actions stack"><button type="button" class="btn big primary${on ? ' done' : ''}" data-add="${esc(c.id)}">${on ? checkIcon + ' In Project' : plusIcon + ' Add to Project'}</button><button type="button" class="btn big" data-go="color/${esc(encodeURIComponent(c.id))}">See Everything${chev('right')}</button></div>`;
       fadeFrom($('.chosen-sw', el), from);
@@ -2429,7 +2429,7 @@
     }
     const reasons = (r.reasons || []).slice(0, 3);
     const warns = settings.showWarnings ? (r.warnings || []) : [];
-    el.innerHTML = `<div class="chosen-top"><span class="chosen-sw"${stain ? '' : ' ' + swStyle(r.color.hex)}>${stain ? SC.woodCv({ sp: R.wood, stain: stainSpec(r), w: 160, h: 160, cm: 0.2, seed: 3, sheen: 0.5, label: name }) : ''}</span><div><h2>${esc(name)}</h2><p class="meta">${esc(meta)}</p></div></div>
+    el.innerHTML = `<div class="chosen-top"><span class="chosen-sw"${stain ? '' : ' ' + swStyle(r.color.hex)}>${stain ? SC.woodCv({ sp: R.wood, stain: stainSpec(r), w: 160, h: 160, cm: 0.2, seed: 3, sheen: 0.5, label: name }) : ''}</span><div><h2>${esc(name)}</h2><p class="meta">${esc(meta)}</p></div></div>${stain ? '' : unverNote(r.color)}
       ${reasons.length ? `<ul class="why">${reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${warns.length ? `<p class="muted">${warns.length === 1 ? 'There’s 1 thing to know' : `There are ${warns.length} things to know`} about it. See Everything to read ${warns.length === 1 ? 'it' : 'them'}.</p>` : ''}
       <div class="actions stack"><button type="button" class="btn big primary${onList ? ' done' : ''}" data-add="${esc(id)}">${onList ? checkIcon + ' In Project' : plusIcon + ' Add to Project'}</button><button type="button" class="btn big" data-go="color/${esc(encodeURIComponent(id))}">See Everything${chev('right')}</button></div>`;
@@ -2488,7 +2488,7 @@
     const pair = d.queue.slice(0, 2), stain = d.kind === 'stain';
     const opt = (x, i) => stain
       ? `<button type="button" class="duel-opt" data-duel-pick="${esc(idOf(x))}"><span class="sw">${SC.woodCv({ sp: R.wood, stain: stainSpec(x), w: 480, h: 300, cm: 0.18, seed: 7 + i, sheen: 0.5, label: x.name })}</span><span class="txt"><b>${esc(x.name)}</b><span class="muted">${esc(sBrand(x))}</span></span></button>`
-      : `<button type="button" class="duel-opt" data-duel-pick="${esc(idOf(x))}"><span class="sw" ${swStyle(x.color.hex, state.light)}></span><span class="txt"><b>${esc(x.color.name)}</b><span class="muted">${esc(brandName(x.color.brand))} ${esc(E.codeLabel(x.color))}</span></span></button>`;
+      : `<button type="button" class="duel-opt" data-duel-pick="${esc(idOf(x))}"><span class="sw" ${swStyle(x.color.hex, state.light)}></span><span class="txt"><b>${esc(x.color.name)}</b><span class="muted">${esc(brandName(x.color.brand))} ${esc(E.codeLabel(x.color))}${unverTag(x.color)}</span></span></button>`;
     openModal('Which do you like better?', `<p class="muted" style="font-size:1.05rem">Round ${d.round} of ${d.total}. Tap the one you like more. The winner moves on.</p>
       <div class="duel">${opt(pair[0], 0)}<span class="duel-or">or</span>${opt(pair[1], 1)}</div>`, { wide: true });
     SC.paintWoods($('#modal'), 'none');
@@ -2570,6 +2570,7 @@
     return `<div class="id-card">
           <div class="id-top"><button type="button" class="id-sw" ${swStyle(c.hex)} data-fullscreen="${esc(c.id)}" aria-label="Show ${esc(c.name)} full screen"><span class="id-sw-hint" aria-hidden="true">${expandIcon(16)}</span></button><div><h1>${esc(c.name)}</h1><p class="meta">${esc(b.name || c.brand)} · <span class="mono">${esc(E.codeLabel(c))}</span></p></div></div>
           <div class="badges">${popBadge(c)}<span class="badge">${esc(d.familyName)}</span><span class="badge">${esc(d.undertone === 'neutral' ? 'True neutral' : cap(d.undertone) + ' undertone')}</span>${c.flags & E.F.DISC ? '<span class="badge">Discontinued</span>' : ''}</div>
+          ${unverNote(c)}
           ${popWhyLine(c)}
           ${settings.showLrv ? `<div class="lrv-box"><div class="lrv-top"><span>Light Reflectance (LRV)</span><span class="mono">${c.lrv} of 100</span></div><div class="lrv-bar"><i style="left:${Math.max(0, Math.min(100, c.lrv))}%"></i></div><p>${esc(lrvWords(c.lrv))}.</p></div>` : ''}
           <div class="actions stack"><button type="button" class="btn big primary${onList ? ' done' : ''}" data-add="${esc(c.id)}">${onList ? checkIcon + ' In Project' : plusIcon + ' Add to Project'}</button><button type="button" class="btn big" data-photo="${esc(c.id)}">${ic('camera', 22)}Try on My Photo</button><button type="button" class="btn big" data-sample-one="${esc(c.id)}">${ic('swatch', 22)}Add a Sample</button><button type="button" class="btn big" data-copy="${esc(`${c.name}, ${b.name} ${E.codeLabel(c)}`)}">Copy Name &amp; Code</button></div>
@@ -2640,7 +2641,13 @@
     return h;
   }
   const stainRow = (s, dE) => `<button type="button" class="row" data-go="color/${esc(encodeURIComponent(s.id))}"><span class="sw" ${swStyle(s.hex)}></span><span><span class="nm">${esc(s.name)}</span><span class="sub">${esc([S.brandName(s.brand), S.codeLabel(s) === S.TYPES[s.type] ? '' : S.codeLabel(s), S.TYPES[s.type] + ' stain'].filter(Boolean).join(' · '))}</span></span><span class="end">${dE != null ? `<span class="badge${dE < 2.5 ? ' good' : ''}">${esc(C.matchLabel(dE))}</span><span class="mono">ΔE ${dE}</span>` : '<span class="badge">Stain</span>'}</span></button>`;
-  const colorRow = (c, dE, tag) => `<button type="button" class="row" data-go="color/${esc(encodeURIComponent(c.id))}"><span class="sw" ${swStyle(c.hex)}></span><span><span class="nm">${esc(c.name)}</span><span class="sub">${esc(brandName(c.brand))} · <span class="mono">${esc(E.codeLabel(c))}</span>${c.flags & E.F.DISC ? ' · discontinued' : ''}</span></span><span class="end">${tag ? `<span class="badge good">${esc(tag)}</span>` : dE != null ? `<span class="badge${dE < 2.5 ? ' good' : ''}">${esc(C.matchLabel(dE))}</span><span class="mono">ΔE ${dE}</span>` : settings.showLrv ? `<span class="mono">LRV ${c.lrv}</span>` : ''}</span></button>`;
+  // Colors from an outside list that haven't been checked against the brand (E.F.UNVER) say so wherever they're shown:
+  // a small tag by the brand and code, a sentence where one color has the page to itself, and a count for a brand
+  const unver = c => !!c && !!(c.flags & E.F.UNVER);
+  const unverTag = c => unver(c) ? ' <span class="unver">Not verified</span>' : '';
+  const unverNote = c => unver(c) ? '<p class="unver-note"><b>Not verified</b> <span>This color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing it.</span></p>' : '';
+  const brandUnver = id => { const all = E.getIndex().byBrand[id] || [], n = all.filter(unver).length; return !n ? '' : n === all.length ? ' <span class="unver">Not verified</span>' : ` <span class="unver">${fmt(n)} not verified</span>`; };
+  const colorRow = (c, dE, tag) => `<button type="button" class="row" data-go="color/${esc(encodeURIComponent(c.id))}"><span class="sw" ${swStyle(c.hex)}></span><span><span class="nm">${esc(c.name)}</span><span class="sub">${esc(brandName(c.brand))} · <span class="mono">${esc(E.codeLabel(c))}</span>${c.flags & E.F.DISC ? ' · discontinued' : ''}${unverTag(c)}</span></span><span class="end">${tag ? `<span class="badge good">${esc(tag)}</span>` : dE != null ? `<span class="badge${dE < 2.5 ? ' good' : ''}">${esc(C.matchLabel(dE))}</span><span class="mono">ΔE ${dE}</span>` : settings.showLrv ? `<span class="mono">LRV ${c.lrv}</span>` : ''}</span></button>`;
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-plan-for]'); if (!t) return;
     const c = E.findColor(t.dataset.planFor); if (!c) return;
@@ -2772,7 +2779,7 @@
       ${backBtn('Change Answers')}
       <div class="results-head"><p class="eyebrow">Your Shopping List</p><h1>What to buy for ${esc(PHRASE[a.space] || 'it')}</h1>${chipsLine('buy')}</div>
       <div class="plan-hero">
-        ${color ? `<div class="chosen-top"><span class="chosen-sw" ${swStyle(color.hex)}></span><div><p class="eyebrow">Your color</p><h2>${esc(color.name)}</h2><p class="meta">${esc(brandName(color.brand))} ${esc(E.codeLabel(color))}</p></div></div>` : ''}
+        ${color ? `<div class="chosen-top"><span class="chosen-sw" ${swStyle(color.hex)}></span><div><p class="eyebrow">Your color</p><h2>${esc(color.name)}</h2><p class="meta">${esc(brandName(color.brand))} ${esc(E.codeLabel(color))}</p></div></div>${unverNote(color)}` : ''}
         <div class="plan-main">
           <div class="big-pick hl"><span class="k">Paint</span><b>${esc(top ? lineLabel(top.brand, top.line) : P.type)}</b><p>${esc(top ? `${P.type}. ${top.why[0] ? top.why[0] + '.' : top.line.note}` : P.typeWhy)}</p></div>
           <div class="big-pick"><span class="k">Finish</span><b>${esc(P.finish.name)}</b><p>${esc(P.finish.why)}.</p></div>
@@ -3191,7 +3198,7 @@
     const q = $('#camTuneQ');
     q.addEventListener('input', () => {
       const list = q.value.trim() ? E.search(q.value, { brands: brandsEnabled(), limit: 6 }) : [];
-      $('#camTuneList').innerHTML = list.map(x => `<button type="button" class="cam-tune-item" data-cam-tune-pick="${esc(x.color.id)}"><span class="sw" ${swStyle(x.color.hex)}></span><span><b>${esc(x.color.name)}</b><small>${esc(brandName(x.color.brand))} ${esc(E.codeLabel(x.color))}</small></span></button>`).join('');
+      $('#camTuneList').innerHTML = list.map(x => `<button type="button" class="cam-tune-item" data-cam-tune-pick="${esc(x.color.id)}"><span class="sw" ${swStyle(x.color.hex)}></span><span><b>${esc(x.color.name)}</b><small>${esc(brandName(x.color.brand))} ${esc(E.codeLabel(x.color))}${unverTag(x.color)}</small></span></button>`).join('');
     });
     q.focus({ preventScroll: true });
   }
@@ -3270,7 +3277,7 @@
   function exactCard(hex, c) {
     const rgb = C.hexToRgb(hex).map(v => Math.round(v)), lrv = c ? c.lrv : C.lrvFromHex(hex), ref = c ? c.id : '#' + hex, on = session.items.some(x => x.ref === ref);
     return `<div class="exact"><span class="exact-sw" ${swStyle(hex)}></span><div class="exact-info">
-      <p class="eyebrow">${c ? `${esc(brandName(c.brand))} · ${esc(E.codeLabel(c))}` : 'Exact Color'}</p><h2>${c ? esc(c.name) : '#' + hex}</h2>
+      <p class="eyebrow">${c ? `${esc(brandName(c.brand))} · ${esc(E.codeLabel(c))}` : 'Exact Color'}</p><h2>${c ? esc(c.name) : '#' + hex}</h2>${unverNote(c)}
       <div class="vals"><button type="button" class="val" data-copy="#${hex}"><span>Hex · tap to copy</span><b>#${hex}</b></button><button type="button" class="val" data-copy="${rgb.join(', ')}"><span>RGB · tap to copy</span><b>${rgb.join(', ')}</b></button><div class="val"><span>Light Reflectance</span><b>${lrv}</b></div></div>
       <div class="actions">${c ? `<button type="button" class="btn big" data-go="color/${esc(encodeURIComponent(c.id))}">See Everything${chev('right')}</button>` : ''}<button type="button" class="btn big primary${on ? ' done' : ''}" data-add="${esc(ref)}">${on ? checkIcon + ' In Project' : plusIcon + ' Add to Project'}</button></div></div></div>`;
   }
@@ -3449,7 +3456,7 @@
     samplePicks = new Set(top.map(c => c.id));
     return `<section class="section sample-plan" aria-labelledby="spH"><h2 id="spH">Try Before You Buy</h2>
       <p>Not sure yet? Get a sample of your top ${top.length === 1 ? 'color' : top.length === 2 ? 'two' : 'three'} and test ${top.length === 1 ? 'it' : 'them'} at home. A few samples cost a lot less than painting a room twice.</p>
-      <div class="sp-picks">${top.map(c => `<button type="button" class="sp-pick" data-sp="${esc(c.id)}" aria-pressed="true"><span class="sw" ${swStyle(c.hex)}></span><span class="sp-txt"><b>${esc(c.name)}</b><small>${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}</small></span><span class="sp-box" aria-hidden="true"></span></button>`).join('')}</div>
+      <div class="sp-picks">${top.map(c => `<button type="button" class="sp-pick" data-sp="${esc(c.id)}" aria-pressed="true"><span class="sw" ${swStyle(c.hex)}></span><span class="sp-txt"><b>${esc(c.name)}</b><small>${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}${unverTag(c)}</small></span><span class="sp-box" aria-hidden="true"></span></button>`).join('')}</div>
       <div class="actions"><button type="button" class="btn big primary" data-sp-add="1">${plusIcon}Add Samples to Project</button></div>
       <details class="more sp-how"><summary>How to Test a Sample</summary>${bulletList(SAMPLE_STEPS)}</details></section>`;
   }
@@ -3846,7 +3853,7 @@
       <div class="list-head"><label class="field">What’s this project for?<input type="text" class="input" id="listName" value="${esc(session.name || '')}" placeholder="Smith kitchen, Mom’s porch..." maxlength="60" autocomplete="off"></label>
         <label class="field">Notes for the printout<input type="text" class="input" id="listNotes" value="${esc(session.notes || '')}" placeholder="Phone number, due date..." maxlength="160" autocomplete="off"></label></div>
       ${items.length ? `<ol class="items">${items.map((x, i) => `<li class="item"><span class="n">${i + 1}</span><button type="button" class="sw${x.kind === 'fix' ? ' fix-sw' : ''}" ${x.hex ? swStyle(x.hex) : 'style="background:var(--surface-2)"'} data-open-item="${esc(x.ref)}" aria-label="Open ${esc(x.name)}">${x.kind === 'fix' ? fixIc((FX.find(x.ref.slice(4)) || {}).icon, 30) : ''}</button>
-          <span class="what"><input type="text" class="area" data-area="${esc(x.id)}" value="${esc(x.area)}" placeholder="Where it goes" aria-label="Where item ${i + 1} goes" maxlength="40"><b>${esc([x.brand, x.name, x.code].filter(Boolean).join(' '))}</b><span>${esc(x.kind === 'fix' ? x.tools : [x.finish, x.product, x.amount].filter(Boolean).join(' · '))}</span>${x.kind === 'fix' ? '' : `<button type="button" class="ie-btn${needsInfo(x) ? ' need' : ''}" data-item-edit="${esc(x.id)}">${needsInfo(x) ? (x.kind === 'stain' ? 'Add how much' : 'Add sheen & amount') : (x.kind === 'stain' ? 'Change how much' : 'Change sheen & amount')}</button>`}</span>
+          <span class="what"><input type="text" class="area" data-area="${esc(x.id)}" value="${esc(x.area)}" placeholder="Where it goes" aria-label="Where item ${i + 1} goes" maxlength="40"><b>${esc([x.brand, x.name, x.code].filter(Boolean).join(' '))}</b>${x.kind === 'paint' ? unverTag(E.findColor(x.ref)) : ''}<span>${esc(x.kind === 'fix' ? x.tools : [x.finish, x.product, x.amount].filter(Boolean).join(' · '))}</span>${x.kind === 'fix' ? '' : `<button type="button" class="ie-btn${needsInfo(x) ? ' need' : ''}" data-item-edit="${esc(x.id)}">${needsInfo(x) ? (x.kind === 'stain' ? 'Add how much' : 'Add sheen & amount') : (x.kind === 'stain' ? 'Change how much' : 'Change sheen & amount')}</button>`}</span>
           <button type="button" class="icon-btn" data-del-item="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">${xIcon}</button></li>`).join('')}</ol>
         <button type="button" class="tg-cta" data-go="together"><span class="tg-cta-sws" aria-hidden="true">${items.slice(0, 4).map(x => `<i ${x.hex ? swStyle(x.hex) : ''}></i>`).join('')}</span><span class="tg-cta-txt"><b>See It All Together</b><span>Every color in this project at once, each where it goes${items.some(x => x.kind === 'stain') ? ', the stain too' : ''}</span></span>${chev('right', 22)}</button>
         <button type="button" class="ticket-cta" data-list="ticket">${QR_IC}<span><b>Paint Desk Ticket</b><span>A code the paint desk scans to see exactly what to mix</span></span>${chev('right', 22)}</button>
@@ -4340,7 +4347,7 @@
     const rows = colors.map(c => ({ c, d: C.describe(c.hex, c.lrv), pc: E.prosCons(c, answers, { inStoreSamples: settings.inStoreSamples }, colors) }));
     const cell = (k, f) => `<div class="k">${k}</div>${rows.map(r => `<div>${f(r)}</div>`).join('')}`;
     openModal(`Compare ${colors.length} Colors`, `<p class="muted">Scroll sideways to see every color.</p><div class="cmp-wrap"><div class="cmp" style="--n:${rows.length}">
-      <div class="k"></div>${rows.map(r => `<button type="button" class="cmp-head" data-go="color/${esc(encodeURIComponent(r.c.id))}"><span class="sw" ${swStyle(r.c.hex)}></span><b>${esc(r.c.name)}</b><span class="muted">${esc(brandName(r.c.brand))} ${esc(E.codeLabel(r.c))}</span></button>`).join('')}
+      <div class="k"></div>${rows.map(r => `<button type="button" class="cmp-head" data-go="color/${esc(encodeURIComponent(r.c.id))}"><span class="sw" ${swStyle(r.c.hex)}></span><b>${esc(r.c.name)}</b><span class="muted">${esc(brandName(r.c.brand))} ${esc(E.codeLabel(r.c))}${unverTag(r.c)}</span></button>`).join('')}
       ${cell('Light Reflectance', r => `<span class="mono">${r.c.lrv}</span>, ${esc(r.d.depth)}`)}
       ${cell('Color family', r => esc(r.d.familyName))}
       ${cell('Undertone', r => esc(r.d.undertone === 'neutral' ? 'None' : cap(r.d.undertone)))}
@@ -4525,7 +4532,8 @@
       <div class="set-group" id="setBrands"><h2>Brands</h2>
         <details class="set-card"><summary>Paint Brands <span class="muted on-count" id="paintOn" aria-live="polite">${paintOnText()}</span></summary>
           <div class="set-row"><label class="search" style="flex:1;min-height:52px"><input type="search" id="brandFind" placeholder="Find a brand" aria-label="Find a brand" autocomplete="off" style="min-height:48px;font-size:1.05rem"></label><button type="button" class="btn small" data-act="brands-us">US National Only</button><button type="button" class="btn small" data-act="brands-all">All On</button></div>
-          ${groups.map(([g, label]) => { const bs = brandsAZ().filter(b => b.group === g); if (!bs.length) return ''; return `<div class="brand-group" data-group="${g}"><div class="set-row"><div class="set-text"><b class="eyebrow">${label}</b></div><button type="button" class="link" data-brand-group="${g}" data-on="1">All On</button><button type="button" class="link" data-brand-group="${g}" data-on="0">All Off</button></div>${bs.map(b => `<div class="set-row brand-row" data-name="${esc(b.name.toLowerCase())}">${brandMark(b.id)}<div class="set-text"><b id="lbl-b-${esc(b.id)}">${esc(b.name)}</b><span>${fmt((E.getIndex().byBrand[b.id] || []).length)} colors</span></div><button type="button" class="switch" role="switch" aria-checked="${!!en[b.id]}" aria-labelledby="lbl-b-${esc(b.id)}" data-brand="${esc(b.id)}"></button></div>`).join('')}</div>`; }).join('')}
+          <div class="set-note">“Not verified” means a color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing one.</div>
+          ${groups.map(([g, label]) => { const bs = brandsAZ().filter(b => b.group === g); if (!bs.length) return ''; return `<div class="brand-group" data-group="${g}"><div class="set-row"><div class="set-text"><b class="eyebrow">${label}</b></div><button type="button" class="link" data-brand-group="${g}" data-on="1">All On</button><button type="button" class="link" data-brand-group="${g}" data-on="0">All Off</button></div>${bs.map(b => `<div class="set-row brand-row" data-name="${esc(b.name.toLowerCase())}">${brandMark(b.id)}<div class="set-text"><b id="lbl-b-${esc(b.id)}">${esc(b.name)}</b><span><span>${fmt((E.getIndex().byBrand[b.id] || []).length)} colors</span>${brandUnver(b.id)}</span></div><button type="button" class="switch" role="switch" aria-checked="${!!en[b.id]}" aria-labelledby="lbl-b-${esc(b.id)}" data-brand="${esc(b.id)}"></button></div>`).join('')}</div>`; }).join('')}
         </details>
         ${S.brands().length ? `<details class="set-card"><summary>Stain Brands <span class="muted on-count" id="stainOn" aria-live="polite">${stainOnText()}</span></summary>${S.brands().slice().sort((a, b) => azCmp(a.name, b.name)).map(b => `<div class="set-row brand-row">${stainMark(b.id, b.name)}<div class="set-text"><b id="lbl-s-${esc(b.id)}">${esc(b.name)}</b><span>${b.use === 'exterior' ? 'Outside' : 'Inside'}${b.note ? ' · ' + esc(b.note) : ''}</span></div><button type="button" class="switch" role="switch" aria-checked="${settings.stainBrands[b.id] !== false}" aria-labelledby="lbl-s-${esc(b.id)}" data-sbrand="${esc(b.id)}"></button></div>`).join('')}</details>` : ''}
         ${SP.brands().length ? `<details class="set-card"><summary>Spray Paint Brands <span class="muted on-count" id="sprayOn" aria-live="polite">${sprayOnText()}</span></summary>${SP.brands().map(b => `<div class="set-row brand-row">${stainMark(b.id, b.name)}<div class="set-text"><b id="lbl-p-${esc(b.id)}">${esc(b.name)}</b><span>${esc(b.note || '')}</span></div><button type="button" class="switch" role="switch" aria-checked="${settings.sprayBrands[b.id] !== false}" aria-labelledby="lbl-p-${esc(b.id)}" data-pbrand="${esc(b.id)}"></button></div>`).join('')}</details>` : ''}
@@ -4746,7 +4754,8 @@
     }
     if (id === 'brands') {
       body = `<h1 id="obTitle">Which paint brands?</h1><p class="muted" style="font-size:1.15rem">Colors come only from brands that are on.</p>
-        <div class="chipset">${brandsAZ().map(b => chipBtn(`data-ob-brand="${esc(b.id)}"`, !!ob.brands[b.id], b.name, null)).join('')}</div>`;
+        <div class="chipset">${brandsAZ().map(b => chipBtn(`data-ob-brand="${esc(b.id)}"`, !!ob.brands[b.id], b.name, null).replace('</button>', brandUnver(b.id) + '</button>')).join('')}</div>
+        <p class="muted">“Not verified” means a color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing one.</p>`;
       nextOff = !brandList().some(b => ob.brands[b.id]);
     }
     if (id === 'done') {

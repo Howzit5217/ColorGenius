@@ -477,6 +477,11 @@ details.more > div { padding-top: 12px; }
 .badge { display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: .85rem; font-weight: 700; }
 .badge.good { background: var(--good-soft); color: var(--good); }
 .badge.accent { background: var(--accent-soft); color: var(--accent); }
+/* a color from an outside list, not checked against the brand */
+.unver.unver { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--caution-soft); color: var(--caution); font-size: .8rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.item .what .unver { justify-self: start; color: var(--caution); font-size: .8rem; }
+.unver-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--caution-soft); line-height: 1.4; }
+.unver-note b { color: var(--caution); margin-right: 4px; }
 /* why a color is popular, in the brand's own words */
 .pop-why { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--good); font-weight: 650; font-size: .95rem; line-height: 1.35; }
 .pop-why svg { flex: none; margin-top: 1px; }
