@@ -106,7 +106,30 @@ test('every color from PaintDB is marked not verified, and only those', () => {
 test('wherever the app writes a paint color’s brand and code, it can also say Not verified', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
   for (const s of ['${unverTag(c)}</span></span><span class="end">', '${esc(E.codeLabel(c))}${unverTag(c)}</span></span></button>`;', '${unverTag(x.color)}</span></span></button>`;', '${unverTag(r.c)}</span></button>',
-    "${stain ? '' : unverNote(r.color)}", '</h2>${unverNote(c)}', '</div></div>${unverNote(color)}', '${brandUnver(b.id)}</span></div><button', "x.kind === 'paint' ? unverTag(E.findColor(x.ref))"]) assert.ok(app.includes(s), s);
+    '${unverNote(stain ? stainPaint(r) : r.color)}', '</h2>${unverNote(c)}', '</div></div>${unverNote(color)}', '${brandUnver(b.id)}</span></div><button', '</b>${itemTag(x)}<span>${esc(x.kind',
+    // the printout, email and copied list, the paint desk ticket, a shared project, See It All Together and full screen
+    'class="pr-unver">Not verified</span>', "(nv[i] ? ' (not verified)' : '')", "lines.push('', 'Not verified: ' + UNVER_LIST)", '${listNote(P.items)}\n      <ol class="tk-list">', '${listNote(P.items)}\n      ${P.items.length',
+    '</b>${itemTag(x)}\n          <span class="tk-facts">', '</b>${itemTag(x)}<span>${esc([x.finish', '${esc(line(e.x))}${itemTag(e.x)}', '${esc(E.codeLabel(c))}${unverTag(c)}</span></div>']) assert.ok(app.replace(/\r\n/g, '\n').includes(s), s);
+});
+test('a project’s items: which ones say Not verified', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  const src = app.slice(app.indexOf('  const unver = c =>'), app.indexOf('  const colorRow = '));
+  const idx = E.getIndex(), brandName = id => idx.brandById[id].name;
+  const { itemUnver, listNote } = new Function('E', 'brandName', 'fmt', src + '; return { itemUnver, listNote };')(E, brandName, String);
+  const km = idx.byBrand.km.find(c => c.name === 'Swiss Coffee'), sw = idx.byBrand.sw[0];
+  const fbNew = idx.byBrand.fb.find(c => c.flags & E.F.UNVER), fbOld = idx.byBrand.fb.find(c => !(c.flags & E.F.UNVER));
+  const item = (kind, c, more) => Object.assign({ kind, ref: c.id, brand: brandName(c.brand), name: c.name, code: E.codeLabel(c), hex: c.hex }, more);
+  for (const [c, want] of [[km, true], [fbNew, true], [sw, false], [fbOld, false]]) {
+    assert.equal(itemUnver(item('paint', c)), want, c.id);
+    assert.equal(itemUnver(item('stain', c)), want, `${c.id} as a solid stain`);
+    assert.equal(itemUnver(item('plan', c, { ref: 'plan:living:abc' })), want, `${c.id} from Which Paint to Buy`);
+    assert.equal(itemUnver(item('custom', c, { ref: '#ABCDEF', brand: 'Exact Color', name: `Closest: ${brandName(c.brand)} ${c.name}` })), want, `${c.id} closest to an exact color`);
+  }
+  // never on a problem's shopping list, a spray can, a plan with no color yet, or another brand's color of the same name
+  for (const x of [{ kind: 'fix', name: 'Peeling paint', ref: '' }, { kind: 'spray', ref: 'krylon:1', name: 'Ivory', code: '' }, { kind: 'plan', ref: 'plan:x', brand: 'Kelly-Moore', name: 'Color to pick', code: '' },
+    item('plan', km, { ref: 'plan:x', brand: 'Sherwin-Williams' }), { kind: 'custom', ref: '#ABCDEF', name: 'Exact color', code: '' }, null]) assert.equal(itemUnver(x), false, JSON.stringify(x));
+  assert.equal(listNote([item('paint', sw)]), '');
+  assert.ok(/Not verified/.test(listNote([item('paint', sw), item('paint', km)])));
 });
 test('all US national brands are loaded with full palettes', () => {
   const min = { sw: 1700, bm: 3500, behr: 4000, valspar: 1500, ppg: 3000, glidden: 3000, hgsw: 850, dutchboy: 1200, de: 2000, dv: 1200, ck: 1300, magnolia: 150, hl: 1400, colorhouse: 120, ral: 200 };

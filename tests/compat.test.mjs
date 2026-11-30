@@ -33,6 +33,9 @@ test('the blue focus ring stays off titles, and off buttons unless Tab is being 
   // every title the app moves focus to is one of those
   for (const id of ['qTitle', 'obTitle']) assert.ok(new RegExp(`id="${id}" tabindex="-1"|\\$\\('#${id}'\\); if \\(h\\) \\{ h\\.tabIndex = -1`).test(app), id);
 });
+test('scripts never decide by the words on the screen, which may be in Spanish', () => {
+  for (const f of jsFiles) assert.ok(!/\.(textContent|innerText)\s*[!=]==?\s*['"`]/.test(read(f)), f);
+});
 test('stylesheet: newer CSS always has a fallback', () => {
   const all = rules(css);
   for (const r of all) {

@@ -2903,6 +2903,7 @@ Hold it next to what’s staying	Ponla junto a lo que se queda
 The trim, floor, counters, cabinets and furniture.	Molduras, piso, cubiertas, gabinetes y muebles.
 No paint color is quite this bright. These are the closest ones each brand makes.	Ningún color de pintura es tan intenso. Estos son los más cercanos de cada marca.
 Not verified	Sin verificar
+The color and its code are from an outside list and haven’t been checked against the brand’s own. Look at a real chip before mixing.	El color y su código vienen de una lista externa y no se han comprobado con los de la marca. Mira una muestra real antes de mezclar.
 This color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing it.	Este color viene de una lista externa y no se ha comprobado con el de la marca. Mira una muestra real antes de mezclarlo.
 “Not verified” means a color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing one.	“Sin verificar” significa que el color viene de una lista externa y no se ha comprobado con el de la marca. Mira una muestra real antes de mezclarlo.
 `;

@@ -118,6 +118,7 @@ test('bulbs by number and the camera’s paper are in Spanish', () => {
 test('the “Not verified” labels are in Spanish, wherever the app shows them', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
   for (const s of ['Not verified', 'This color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing it.',
+    'The color and its code are from an outside list and haven’t been checked against the brand’s own. Look at a real chip before mixing.',
     '“Not verified” means a color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing one.']) {
     assert.ok(app.includes(s), s); assert.ok(I.tr(s), s);
   }
