@@ -249,11 +249,10 @@ if (exists('intl/nerolac.json')) {
 
 // ---------- PaintDB open color data (paintdb.com/about, CC BY 4.0) ----------
 // For brands whose own websites don't give their colors in a form that can be read. Download
-// https://paintdb.com/data/paintdb-colors.csv into the folder as paintdb-colors.csv. Before a brand was added, its
-// values were checked against the brand's own site where it shows them (Dulux UK exactly; Tikkurila, Pratt &
-// Lambert, C2 and Kelly-Moore within a shade or two) and its names against its colors. PaintDB's Nerolac and Resene
-// didn't pass, and the app has the brands' own lists of those already. PaintDB's LRVs are worked out from the
-// color, so they're marked as calculated. Its "interior / exterior" is only real for Jotun.
+// https://paintdb.com/data/paintdb-colors.csv into the folder as paintdb-colors.csv. These brands have had very little
+// checking (one color each for six of them, none for the other seven); the README lists what was compared and what
+// didn't agree. PaintDB's LRVs are worked out from the color, so they're marked as calculated. Its "interior /
+// exterior" is only real for Jotun.
 function parseCsv(t) {
   const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) {
@@ -354,7 +353,7 @@ if (exists('cn_colorhouse.json')) {
 // spec for metal doors, garage doors, railings and commercial jobs.
 // Screen colors from tools/fetch/ral_fetch.mjs (Wikipedia's list, which agrees with Sikkens' own RAL colors). The older
 // community list was off by more than 5 for 97 of its 213 colors (Colza Yellow 1021 was #F3DA0B, not #F6B600) and
-// missed four. Names are RAL's English ones, as the app had them, with four spelling slips put right; a color the
+// missed four. Names are the ones the app had, with four spelling slips put right; a color the
 // app didn't have takes Wikipedia's name.
 const RAL_META = { id: 'ral', name: 'RAL Classic', prefix: 'RAL', region: 'International standard', group: 'standard', date: today, lrv: 'calculated', mixNote: 'A color standard, not a brand. Most paint counters can mix RAL colors; screen values are approximate.' };
 const RAL_NAME_FIX = { 2012: 'Salmon Orange', 2017: 'RAL Orange', 3026: 'Luminous Bright Red', 5003: 'Sapphire Blue', 5007: 'Brilliant Blue' };

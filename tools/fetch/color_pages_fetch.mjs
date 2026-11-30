@@ -1,5 +1,6 @@
-// Reads a brand's own color pages, listed in its public sitemap, one page at a time with a pause, and saves each
-// color's name, code and value. A second run picks up where the first stopped.
+// Reads a brand's own color pages, listed in its public sitemap, one page at a time, and saves each color's
+// name, code and value. It waits as long between pages as the site's robots.txt asks (Crawl-delay), so a big brand
+// takes hours. A second run picks up where the first stopped.
 //   node tools/fetch/color_pages_fetch.mjs <raw-download-folder> <brand>
 // Brands:
 //   duluxvalentine (France), coral (Brazil), flexa (Netherlands), sikkens (Germany, Sikkens' trade colors): AkzoNobel's
@@ -68,18 +69,17 @@ const map = await get(site.sitemap);
 const urls = [...new Set([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => dec(m[1])))].filter(u => site.match.test(u));
 const todo = urls.filter(u => !done.has(u));
 console.log(`${brand}: ${urls.length} color pages, ${done.size} already read, ${todo.length} to go`);
-// CONC=2 or 3 reads that many pages at a time (each still pausing between pages); 1 by default
-let ok = 0, none = 0, next = 0;
-async function worker() {
-  while (next < todo.length) {
-    const u = todo[next++];
-    const t = await get(u);
-    const rec = t ? site.parse(t, u) : null;
-    fs.appendFileSync(file, JSON.stringify(rec ? { url: u, ...rec } : { url: u, none: true }) + '\n');
-    rec ? ok++ : none++;
-    if ((ok + none) % 100 === 0) console.log(`${brand}: ${ok + none}/${todo.length} (${ok} colors, ${none} other pages)`);
-    await wait(700);
-  }
+// the wait between pages: what the site asks for, and never under a second
+const robots = todo.length ? await get(new URL('/robots.txt', todo[0]).href) : '';
+const delay = Math.max(1, Number((robots.match(/^\s*crawl-delay:\s*([\d.]+)/im) || [])[1]) || 0);
+console.log(`${brand}: ${delay} s between pages`);
+let ok = 0, none = 0;
+for (const u of todo) {
+  const t = await get(u);
+  const rec = t ? site.parse(t, u) : null;
+  fs.appendFileSync(file, JSON.stringify(rec ? { url: u, ...rec } : { url: u, none: true }) + '\n');
+  rec ? ok++ : none++;
+  if ((ok + none) % 100 === 0) console.log(`${brand}: ${ok + none}/${todo.length} (${ok} colors, ${none} other pages)`);
+  await wait(delay * 1000);
 }
-await Promise.all(Array.from({ length: Math.max(1, Math.min(3, Number(process.env.CONC) || 1)) }, worker));
 console.log(`${brand}: done, ${ok} colors, ${none} other pages`);
