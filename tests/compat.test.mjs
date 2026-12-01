@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -32,6 +33,9 @@ test('the blue focus ring stays off titles, and off buttons unless Tab is being 
   assert.match(app, /'pointerdown', \(\) => document\.documentElement\.classList\.remove\('keys'\)/);
   // every title the app moves focus to is one of those
   for (const id of ['qTitle', 'obTitle']) assert.ok(new RegExp(`id="${id}" tabindex="-1"|\\$\\('#${id}'\\); if \\(h\\) \\{ h\\.tabIndex = -1`).test(app), id);
+});
+test('every script can be read: no typing slip that would keep the app from starting', () => {
+  for (const f of jsFiles.concat('data/brands.js', 'data/stains.js', 'data/sprays.js', 'data/popular.js')) assert.doesNotThrow(() => new vm.Script(read(f), { filename: f }), f);
 });
 test('scripts never decide by the words on the screen, which may be in Spanish', () => {
   for (const f of jsFiles) assert.ok(!/\.(textContent|innerText)\s*[!=]==?\s*['"`]/.test(read(f)), f);

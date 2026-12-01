@@ -14,6 +14,12 @@
   }
   function toLinear(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
   function fromLinear(v) { const s = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(Math.max(v, 0), 1 / 2.4) - 0.055; return s * 255; }
+  // a color's number in words: hex (#D1CBC1), RGB (how much red, green and blue, 0 to 255 each) or both
+  const hexText = hex => '#' + String(hex).replace('#', '').toUpperCase();
+  const rgbText = hex => hexToRgb(hex).join(', ');
+  const codeText = (hex, how) => how === 'hex' ? hexText(hex) : how === 'rgb' ? 'RGB ' + rgbText(hex) : `${hexText(hex)} · RGB ${rgbText(hex)}`;
+  const codeLines = (hex, how) => how === 'hex' ? hexText(hex) : how === 'rgb' ? rgbText(hex) : hexText(hex) + '\n' + rgbText(hex);   // in a small box
+  const codeOne = (hex, how) => how === 'rgb' ? 'RGB ' + rgbText(hex) : hexText(hex);   // as a color's name, or in a sentence
   function hexToLinear(hex) { return hexToRgb(hex).map(toLinear); }
   function linearToHex(lin) { return rgbToHex(lin.map(fromLinear)); }
 
@@ -299,7 +305,7 @@
   function inkOn(hex) { return lrvFromHex(hex) > 36 ? 'dark' : 'light'; }
 
   const api = {
-    hexToRgb, rgbToHex, toLinear, fromLinear, hexToLinear, linearToHex, linToXyz, xyzToLin, xyzToLab, hexToLab, labToLch,
+    hexToRgb, rgbToHex, hexText, rgbText, codeText, codeLines, codeOne, toLinear, fromLinear, hexToLinear, linearToHex, linToXyz, xyzToLin, xyzToLab, hexToLab, labToLch,
     lrvFromHex, linToOklab, oklabToLin, deltaE2000, deltaEMatch, matchLabel, family, undertone, temperature, depthLabel, describe, FAMILY_NAMES,
     cctToXy, illuminantGain, applyLight, applyCalibration, roomWhite, linToP3, displayCss, inkOn,
   };

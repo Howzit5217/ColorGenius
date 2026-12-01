@@ -51,7 +51,7 @@
     // the camera's reading
     [/^It has a white, a dark and (\d+) colorful chips\.$/, m => `Tiene una blanca, una oscura y ${m[1]} de color.`],
     [/^Undo Tuning \((\d+) chips?\)$/, m => `Deshacer el ajuste (${m[1]} ${m[1] === '1' ? 'muestra' : 'muestras'})`],
-    [/^Read #([0-9A-F]{6})(, with the paper as #FFFFFF)?\. Check it against a real chip\.(.*)$/, m => `Leído: #${m[1]}${m[2] ? ', con el papel como #FFFFFF' : ''}. Compáralo con una muestra real.${m[3] ? ' ' + part(m[3].trim()) : ''}`],
+    [/^Read (#[0-9A-F]{6}|RGB \d+, \d+, \d+)(, with the paper as #FFFFFF)?\. Check it against a real chip\.(.*)$/, m => `Leído: ${m[1]}${m[2] ? ', con el papel como #FFFFFF' : ''}. Compáralo con una muestra real.${m[3] ? ' ' + part(m[3].trim()) : ''}`],
     // the email window: its title, the line under it, and the messages after Send
     [/^Email (.+)$/, m => `Enviar por email: ${part(m[1])}`],
     [/^from ColorGenius’s do-not-reply address: (.+)\.$/, m => `desde la dirección de ColorGenius que no recibe respuestas: ${part(m[1])}.`],

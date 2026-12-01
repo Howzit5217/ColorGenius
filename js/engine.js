@@ -1363,14 +1363,16 @@
     out.sort((x, y) => x.dE - y.dE);
     return out;
   }
-  // Reads a typed color value: #D1CBC1, D1CBC1, #DCB, rgb(209, 203, 193), 209,203,193 or 209 203 193. Returns 'D1CBC1' or null.
+  // Reads a typed color value: #D1CBC1, D1CBC1, #DCB, rgb(209, 203, 193), RGB 209 203 193, 209,203,193, 209/203/193 or
+  // R 209 G 203 B 193 (Red: 209, Green: 203, Blue: 193, and in Spanish). Returns 'D1CBC1' or null.
   function parseColorValue(q) {
     const t = String(q || '').trim();
     let m = t.match(/^#?([0-9a-f]{6})$/i);
     if (m) return m[1].toUpperCase();
     m = t.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i);
     if (m) return (m[1] + m[1] + m[2] + m[2] + m[3] + m[3]).toUpperCase();
-    m = t.match(/^(?:rgba?\s*\(\s*)?(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*(?:[, ]\s*[\d.]+\s*)?\)?$/i);
+    m = t.match(/^(?:rgba?\s*[:=]?\s*\(?\s*)?(\d{1,3})\s*[,;/ ]\s*(\d{1,3})\s*[,;/ ]\s*(\d{1,3})\s*(?:[,/ ]\s*[\d.]+\s*)?\)?$/i)
+      || t.match(/^r(?:ed|ojo)?\s*[:=]?\s*(\d{1,3})\s*[,;/ ]?\s*(?:g(?:reen)?|v(?:erde)?)\s*[:=]?\s*(\d{1,3})\s*[,;/ ]?\s*(?:b(?:lue)?|a(?:zul)?)\s*[:=]?\s*(\d{1,3})$/i);
     if (m && [m[1], m[2], m[3]].every(v => +v <= 255)) return C.rgbToHex([+m[1], +m[2], +m[3]]).toUpperCase();
     return null;
   }
@@ -1507,22 +1509,25 @@
     return best;
   }
 
-  // Parse a CSV/TSV of custom colors: brand,name,code,hex[,lrv]
+  // Parse a CSV/TSV of custom colors: brand,name,code,hex[,lrv], or with red, green and blue columns (r, g, b) for the hex
   function parseCustomCsv(text) {
     const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     if (!lines.length) return { brands: {}, errors: ['The file is empty.'] };
     const split = l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if ((ch === ',' || ch === '\t' || ch === ';') && !q) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; };
     let head = split(lines[0]).map(h => h.toLowerCase());
     let start = 1;
-    if (!head.some(h => /hex|rgb|colou?r/.test(h)) || head.some(h => /^#?[0-9a-f]{6}$/i.test(h))) { head = ['brand', 'name', 'code', 'hex', 'lrv']; start = 0; }
+    const rgbAt = () => ['red', 'green', 'blue'].map(w => head.findIndex(h => h === w || h === w[0]));
+    if ((!head.some(h => /hex|rgb|colou?r/.test(h)) && rgbAt().includes(-1)) || head.some(h => /^#?[0-9a-f]{6}$/i.test(h))) { head = ['brand', 'name', 'code', 'hex', 'lrv']; start = 0; }
     const col = k => head.findIndex(h => h.includes(k));
     const iB = col('brand'), iN = col('name'), iC = head.findIndex(h => h.includes('code') || h.includes('number') || h === 'id'), iH = head.findIndex(h => h.includes('hex') || h.includes('rgb') || h === 'color' || h === 'colour'), iL = col('lrv');
+    const iRgb = start && !rgbAt().includes(-1) ? rgbAt() : null;
     const brands = {}; const errors = [];
     for (let i = start; i < lines.length; i++) {
       const p = split(lines[i]);
       const hexRaw = (p[iH] || '').replace('#', '');
       let hex = /^[0-9a-f]{6}$/i.test(hexRaw) ? hexRaw.toUpperCase() : null;
       if (!hex) { const m = (p[iH] || '').match(/(\d+)\D+(\d+)\D+(\d+)/); if (m) hex = C.rgbToHex([+m[1], +m[2], +m[3]]); }
+      if (!hex && iRgb) hex = parseColorValue(iRgb.map(k => p[k] || '').join(','));
       if (!hex) { if (errors.length < 5) errors.push(`Line ${i + 1}: no color value found.`); continue; }
       const brand = (iB >= 0 && p[iB]) || 'Custom colors';
       const lrv = iL >= 0 && p[iL] !== '' && Number.isFinite(+p[iL]) ? +p[iL] : null;

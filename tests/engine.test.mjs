@@ -76,6 +76,41 @@ test('every brand file is well formed', () => {
     }
   }
 });
+test('color codes: hex, RGB or both, and RGB is the same color as its hex', () => {
+  assert.deepEqual(['hex', 'rgb', 'both'].map(m => C.codeText('d1cbc1', m)), ['#D1CBC1', 'RGB 209, 203, 193', '#D1CBC1 · RGB 209, 203, 193']);
+  assert.deepEqual(['hex', 'rgb', 'both'].map(m => C.codeLines('#D1CBC1', m)), ['#D1CBC1', '209, 203, 193', '#D1CBC1\n209, 203, 193']);
+  assert.deepEqual(['hex', 'rgb', 'both'].map(m => C.codeOne('D1CBC1', m)), ['#D1CBC1', 'RGB 209, 203, 193', '#D1CBC1']);
+  // whatever way it's written, typing it back in gives the same color
+  for (let i = 0; i < 4096; i++) {
+    const hex = C.rgbToHex([(i >> 8) * 17, ((i >> 4) & 15) * 17, (i & 15) * 17].map(v => Math.max(0, v - (i % 7))));
+    for (const s of [C.hexText(hex), C.rgbText(hex), 'RGB ' + C.rgbText(hex)]) assert.equal(E.parseColorValue(s), hex, s);
+  }
+});
+test('the color picker keeps a typed color exactly, for every red, green and blue', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), src = app.slice(app.indexOf('  function hexToHsv('), app.indexOf('  function openColor('));
+  const { hexToHsv, hsvToHex } = new Function('C', src + '; return { hexToHsv, hsvToHex };')(C);
+  for (let r = 0; r < 256; r += 3) for (let g = 0; g < 256; g += 5) for (let b = 0; b < 256; b += 7) { const hex = C.rgbToHex([r, g, b]), [h, s, v] = hexToHsv(hex); assert.equal(hsvToHex(h, s, v), hex, `${r}, ${g}, ${b}`); }
+});
+test('nothing shows a color’s number without following the Color Codes setting', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  // "#" + a color's hex as words on the screen (a style or a link to the color keeps it)
+  const ids = ["ref: '#' + hex", "ref = c ? c.id : '#' + hex"];   // an exact color's id, which is never shown
+  const left = app.split('\n').map((l, i) => [i + 1, ids.reduce((t, x) => t.replace(x, ''), l)]).filter(([, l]) => /textContent = '#' \+|>#\$\{(?!hex\}<\/b>)|name: '#' \+|\|\| '#' \+|: '#' \+ (hex|x\.hex|item\.hex)\b/.test(l));
+  assert.deepEqual(left.map(([n, l]) => `${n}: ${l.trim().slice(0, 120)}`), []);
+  for (const s of ["colorCodes: 'both'", "segRow('colorCodes'", "both: 'Hex, RGB' }[settings.colorCodes]", "x.hex ? codeText(x.hex) : ''", 'class="cp-rgb"']) assert.ok(app.includes(s), s);
+});
+test('a popup being typed in stays open when the page scrolls or resizes (a phone’s keyboard does both)', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  assert.ok(app.includes("window.addEventListener('resize', () => { if (typingInPop()) placePop(pop, popAnchor, true); else closePop(); });"));
+  assert.ok(app.includes("document.addEventListener('scroll', e => { if (pop && !typingInPop() &&"));
+});
+test('imported colors can come as hex, as one RGB column, or as red, green and blue', () => {
+  const one = t => { const r = E.parseCustomCsv(t); assert.deepEqual(r.errors, [], t); return Object.values(r.brands)[0].map(x => [x[0], x[1], x[2]]); };
+  const want = [['23A-2', 'Oat Milk', 'E8DFCF']];
+  for (const t of ['Clark, Oat Milk, 23A-2, #E8DFCF, 74', 'brand,name,code,hex\nClark,Oat Milk,23A-2,E8DFCF', 'brand,name,code,rgb\nClark,Oat Milk,23A-2,"232, 223, 207"',
+    'brand,name,code,red,green,blue,lrv\nClark,Oat Milk,23A-2,232,223,207,74', 'Brand,Name,Code,R,G,B\nClark,Oat Milk,23A-2,232,223,207']) assert.deepEqual(one(t), want, t);
+  assert.equal(E.parseCustomCsv('brand,name,code,r,g,b\nClark,Oat Milk,23A-2,232,223,300').errors.length, 1);
+});
 test('every paint, stain and spray paint brand has its own logo tile', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
   const list = app.slice(app.indexOf('const BRAND_LOGO'), app.indexOf('const logoImg'));
@@ -574,6 +609,10 @@ test('exact color values: hex, short hex and RGB, with the closest color in each
   assert.equal(E.parseColorValue('209,203,193'), 'D1CBC1');
   assert.equal(E.parseColorValue('209 203 193'), 'D1CBC1');
   assert.equal(E.parseColorValue('300 1 1'), null);
+  for (const s of ['RGB 209, 203, 193', 'rgb: 209 203 193', 'RGB(209,203,193)', '209/203/193', '209; 203; 193', 'rgba(209, 203, 193, 0.5)', 'R 209 G 203 B 193', 'R209 G203 B193', 'r:209, g:203, b:193', 'Red: 209, Green: 203, Blue: 193', 'Red 209 Green 203 Blue 193', 'R=209;G=203;B=193', 'Rojo 209 Verde 203 Azul 193', '  209 , 203 , 193  ']) assert.equal(E.parseColorValue(s), 'D1CBC1', s);
+  assert.equal(E.parseColorValue('0 0 0'), '000000');
+  assert.equal(E.parseColorValue('R255 G255 B255'), 'FFFFFF');
+  for (const s of ['209, 203', '209, 203, 256', 'R 209 G 203', 'R 300 G 1 B 1', 'RAL 1021', 'SW 7029', '2121-70', '70YY 75/050', 'C9.10.50', 'Red 5', 'Blue 12', 'rgb', '']) assert.equal(E.parseColorValue(s), null, s);
   assert.equal(E.parseColorValue('Agreeable Gray'), null);
   const ag = E.search('Agreeable Gray')[0].color;
   const near = E.closestByBrand(ag.hex, {});

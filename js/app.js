@@ -24,7 +24,7 @@
     cal: { enabled: false, cct: 0, warmth: 0, brightness: 0, vividness: 0, ref: '' },
     theme: 'system', reduceMotion: false, lines: {}, collections: {}, audience: '', onboarded: false,
     jobs: { paint: true, stain: true, spray: true }, stainBrands: {}, sprayBrands: {}, chain: '',
-    questions: 'quick', view3d: false, bigText: false, kioskPin: null, kioskPhone: false, camTune: [], camPaper: 'copy', lang: 'en',
+    questions: 'quick', view3d: false, bigText: false, kioskPin: null, kioskPhone: false, camTune: [], camPaper: 'copy', lang: 'en', colorCodes: 'both',
   };
   function merge(base, over) {
     const out = clone(base);
@@ -222,10 +222,13 @@
     SELECTS[id] = { options, value: cur[0], onChange, label };
     return `<button type="button" class="cg-select" id="${id}" data-select="${id}" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}: ${esc(cur[1])}"><span class="k">${esc(label)}</span><span class="v">${esc(cur[1])}</span>${chev('down', 18)}</button>`;
   }
+  // color codes the way Settings says: hex, RGB or both
+  const codeText = hex => C.codeText(hex, settings.colorCodes), codeLines = hex => C.codeLines(hex, settings.colorCodes), codeOne = hex => C.codeOne(hex, settings.colorCodes);
+  const codeQuery = hex => settings.colorCodes === 'rgb' ? C.rgbText(hex) : C.hexText(hex);   // as typed into Look Up
   function colorHtml(id, hex, label, onChange) {
     hex = String(hex || '8A6F55').replace('#', '').toUpperCase();
     COLORS[id] = { hex, onChange };
-    return `<button type="button" class="cg-color" id="${id}" data-colorpick="${id}" aria-haspopup="dialog" aria-label="${esc(label)}: #${hex}"><span class="sw" style="background:#${hex}"></span><span class="mono">#${hex}</span>${chev('down', 18)}</button>`;
+    return `<button type="button" class="cg-color" id="${id}" data-colorpick="${id}" aria-haspopup="dialog" aria-label="${esc(label)}: ${codeText(hex)}"><span class="sw" style="background:#${hex}"></span><span class="mono">${codeLines(hex)}</span>${chev('down', 18)}</button>`;
   }
   let pop = null, popAnchor = null;
   function closePop(focusBack) {
@@ -238,7 +241,9 @@
   }
   // A menu opens below its button, or above it when there's more room there, and is as tall as the room allows
   // (so every choice shows when it can, instead of a short list cut off at the bottom)
-  function placePop(el, anchor) {
+  // cover: it can lie over the button it came from when neither side has room for all of it (the color picker, which
+  // has its own preview), instead of scrolling
+  function placePop(el, anchor, cover) {
     const r = anchor.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const w = Math.min(Math.max(r.width, el.offsetWidth), vw - 24);
@@ -247,7 +252,7 @@
     el.style.maxHeight = 'none';
     const natural = el.offsetHeight;
     const up = natural > below && above > below;
-    el.style.maxHeight = Math.max(140, Math.min(natural, up ? above : below, 600)) + 'px';
+    el.style.maxHeight = Math.max(140, Math.min(natural, cover ? vh - 24 : up ? above : below, 600)) + 'px';
     const h = el.offsetHeight;
     el.style.left = left + 'px';
     el.style.minWidth = Math.min(r.width, vw - 24) + 'px';
@@ -313,21 +318,24 @@
     el.className = 'cg-pop cg-picker'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pick a color');
     el.innerHTML = `<div class="cp-sv" tabindex="0" aria-label="Shade: use the arrow keys"><span class="cp-sv-dot"></span></div>
       <div class="cp-hue" tabindex="0" aria-label="Hue: use the arrow keys"><span class="cp-hue-dot"></span></div>
-      <div class="cp-row"><span class="cp-prev"></span><label class="cp-hex"><span>#</span><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex color"></label><button type="button" class="btn small primary cp-done">Done</button></div>
-      <div class="cp-quick">${QUICK.map(q => `<button type="button" class="cp-q" data-q="${q}" style="background:#${q}" aria-label="#${q}"></button>`).join('')}</div>`;
+      <div class="cp-row"><span class="cp-prev"></span><label class="cp-hex"${settings.colorCodes === 'rgb' ? ' hidden' : ''}><span>#</span><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex color"></label><button type="button" class="btn small primary cp-done">Done</button></div>
+      <div class="cp-rgb" role="group" aria-label="Red, green and blue"${settings.colorCodes === 'hex' ? ' hidden' : ''}>${['Red', 'Green', 'Blue'].map(w => `<label><span aria-hidden="true">${w[0]}</span><input type="text" inputmode="numeric" maxlength="3" spellcheck="false" autocomplete="off" aria-label="${w}, 0 to 255"></label>`).join('')}</div>
+      <div class="cp-quick">${QUICK.map(q => `<button type="button" class="cp-q" data-q="${q}" style="background:#${q}" aria-label="${codeOne(q)}"></button>`).join('')}</div>`;
     popHost().appendChild(el);
     pop = el; popAnchor = anchor; anchor.setAttribute('aria-expanded', 'true');
-    const sv = $('.cp-sv', el), hue = $('.cp-hue', el), hexIn = $('.cp-hex input', el);
-    const draw = fromInput => {
+    const sv = $('.cp-sv', el), hue = $('.cp-hue', el), hexIn = $('.cp-hex input', el), rgbIn = $$('.cp-rgb input', el);
+    // from: the box being typed in, left as it's typed
+    const draw = from => {
       const hex = hsvToHex(h, s, v);
       sv.style.backgroundColor = '#' + hsvToHex(h, 1, 1);
       $('.cp-sv-dot', el).style.left = (s * 100) + '%'; $('.cp-sv-dot', el).style.top = ((1 - v) * 100) + '%';
       $('.cp-hue-dot', el).style.left = (h / 360 * 100) + '%';
       $('.cp-prev', el).style.background = '#' + hex;
-      if (!fromInput) hexIn.value = hex;
+      if (from !== 'hex') hexIn.value = hex;
+      if (from !== 'rgb') C.hexToRgb(hex).forEach((n, i) => { rgbIn[i].value = n; rgbIn[i].parentElement.classList.remove('bad'); });
       cfg.hex = hex;
       const sw = $('.sw', anchor), tx = $('.mono', anchor);
-      if (sw) sw.style.background = '#' + hex; if (tx) tx.textContent = '#' + hex;
+      if (sw) sw.style.background = '#' + hex; if (tx) tx.textContent = codeLines(hex);
       if (cfg.onChange) cfg.onChange(hex, false);
     };
     const drag = (node, fn) => node.addEventListener('pointerdown', e => {
@@ -341,12 +349,27 @@
     drag(hue, x => { h = Math.min(359.9, x * 360); });
     sv.addEventListener('keydown', e => { const st = e.shiftKey ? 0.1 : 0.02; if (e.key === 'ArrowLeft') s = Math.max(0, s - st); else if (e.key === 'ArrowRight') s = Math.min(1, s + st); else if (e.key === 'ArrowUp') v = Math.min(1, v + st); else if (e.key === 'ArrowDown') v = Math.max(0, v - st); else return; e.preventDefault(); draw(); });
     hue.addEventListener('keydown', e => { const st = e.shiftKey ? 20 : 4; if (e.key === 'ArrowLeft') h = Math.max(0, h - st); else if (e.key === 'ArrowRight') h = Math.min(359.9, h + st); else return; e.preventDefault(); draw(); });
-    hexIn.addEventListener('input', () => { const m = hexIn.value.replace('#', '').match(/^[0-9a-f]{6}$/i); if (m) { [h, s, v] = hexToHsv(m[0]); draw(true); } });
+    const setHex = (hex, from) => { [h, s, v] = hexToHsv(hex); draw(from); };
+    hexIn.addEventListener('input', () => { const m = hexIn.value.replace('#', '').match(/^[0-9a-f]{6}$/i); if (m) setHex(m[0], 'hex'); });
+    // red, green and blue: each a whole number from 0 to 255 (the arrow keys step it, 10 at a time with Shift)
+    const rgbNow = () => rgbIn.map(i => (/^\d{1,3}$/.test(i.value.trim()) && +i.value <= 255 ? +i.value : null));
+    rgbIn.forEach((inp, k) => {
+      const read = from => { const n = rgbNow(); rgbIn.forEach((x, j) => x.parentElement.classList.toggle('bad', n[j] == null && !!x.value.trim())); if (!n.includes(null)) setHex(C.rgbToHex(n), from); };
+      inp.addEventListener('input', () => read('rgb'));
+      // left empty or too big: back to the color's own number, or 255
+      inp.addEventListener('change', () => { const n = parseInt(inp.value, 10); inp.value = isNaN(n) ? C.hexToRgb(cfg.hex)[k] : Math.max(0, Math.min(255, n)); read(); });
+      inp.addEventListener('keydown', e => {
+        const st = (e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0) * (e.shiftKey ? 10 : 1); if (!st) return;
+        e.preventDefault(); inp.value = Math.max(0, Math.min(255, (parseInt(inp.value, 10) || 0) + st)); read('rgb');
+      });
+    });
+    // a whole color pasted into any of the boxes fills them all
+    el.addEventListener('paste', e => { const hex = E.parseColorValue(e.clipboardData ? e.clipboardData.getData('text') : ''); if (hex) { e.preventDefault(); setHex(hex); } });
     el.addEventListener('click', e => {
       const q = e.target.closest('.cp-q'); if (q) { [h, s, v] = hexToHsv(q.dataset.q); draw(); return; }
       if (e.target.closest('.cp-done')) { if (cfg.onChange) cfg.onChange(cfg.hex, true); closePop(true); }
     });
-    draw(); placePop(el, anchor); sv.focus({ preventScroll: true });
+    draw(); placePop(el, anchor, true); sv.focus({ preventScroll: true });
   }
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-select]'); if (s) { openSelect(s); return; }
@@ -354,8 +377,10 @@
     if (pop && !e.target.closest('.cg-pop')) closePop();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { e.stopImmediatePropagation(); closePop(true); } }, true);
-  window.addEventListener('resize', () => closePop());
-  document.addEventListener('scroll', e => { if (pop && !(e.target instanceof Element && e.target.closest('.cg-pop'))) closePop(); }, true);
+  // (a phone's keyboard opening scrolls or resizes the page, so a popup being typed in stays open and moves to fit)
+  const typingInPop = () => !!pop && document.activeElement instanceof HTMLInputElement && pop.contains(document.activeElement);
+  window.addEventListener('resize', () => { if (typingInPop()) placePop(pop, popAnchor, true); else closePop(); });
+  document.addEventListener('scroll', e => { if (pop && !typingInPop() && !(e.target instanceof Element && e.target.closest('.cg-pop'))) closePop(); }, true);
 
   // ================================================================
   // MOVING BETWEEN SCREENS
@@ -1292,7 +1317,7 @@
     const fams = a.families || [], m = a.match;
     return `<div class="choices fams">${choice('data-sfam="any"', !fams.length && !m, 'Any Color', 'A spread of colors', `<span class="swatches3">${['F4F2EA', '2D5F9A', 'B3262B'].map(h => `<span ${swStyle(h)}></span>`).join('')}</span>`)}${Object.entries(SP.FAMILIES).map(([k, [t, h]]) => choice(`data-sfam="${k}"`, fams.includes(k), t, '', `<span class="spray-sw" ${sprayStyle(h, k === 'metals' ? 'metallic' : 'satin')}></span>`)).join('')}</div>
       <div class="q-group spray-match"><p class="q-label">Or match a color</p>
-        <div class="actions"><input type="text" id="sprayMatch" class="input" maxlength="60" placeholder="A paint color, like SW 7029" aria-label="A paint color to match" value="${esc(m && m.code ? m.code : '')}" enterkeyhint="search"><button type="button" class="btn" data-smatch="find">Match It</button><span class="muted">or</span>${colorHtml('sprayPick', (m && m.hex) || 'B5653F', 'Pick a color to match', (hex, done) => { if (!done) return; const f = flowOf('spray'); f.a.match = { hex, name: '#' + hex }; f.a.families = []; f.a._picked.scolor = true; redrawStep('spray'); })}</div>
+        <div class="actions"><input type="text" id="sprayMatch" class="input" maxlength="60" placeholder="A paint color, like SW 7029" aria-label="A paint color to match" value="${esc(m && m.code ? m.code : '')}" enterkeyhint="search"><button type="button" class="btn" data-smatch="find">Match It</button><span class="muted">or</span>${colorHtml('sprayPick', (m && m.hex) || 'B5653F', 'Pick a color to match', (hex, done) => { if (!done) return; const f = flowOf('spray'); f.a.match = { hex, name: codeOne(hex) }; f.a.families = []; f.a._picked.scolor = true; redrawStep('spray'); })}</div>
         ${m ? `<div class="match-pill"><span class="sw" ${swStyle(m.hex)}></span><span>Matching <b>${esc(m.name)}</b></span><button type="button" class="chip plain" data-smatch="clear">${xIcon}Remove</button></div>` : ''}
         <p class="mail-msg" id="sprayMsg" role="status" aria-live="polite"></p></div>`;
   }
@@ -1307,7 +1332,7 @@
     if (t.dataset.smatch === 'find') {
       const q = ($('#sprayMatch').value || '').trim();
       const hex = E.parseColorValue(q), hit = hex ? null : (E.search(q, { brands: brandsEnabled(), limit: 1 })[0] || E.search(q, { limit: 1 })[0] || {}).color;
-      if (hex) a.match = { hex, name: '#' + hex, code: q };
+      if (hex) a.match = { hex, name: codeOne(hex), code: q };
       else if (hit) a.match = { hex: hit.hex, name: `${brandName(hit.brand)} ${hit.name}`, code: q };
       else { const m = $('#sprayMsg'); if (m) { m.textContent = `No paint color matches “${q}”. Try the number from the chip.`; m.classList.add('bad'); } return false; }
       a.families = [];
@@ -1911,7 +1936,7 @@
     const n = partNow(), pp = partPick, c = n.color;
     const mine = c && pp.c && c.id === pp.c.id;
     const note = mine ? 'The color you’re looking at' : `On the ${PARTS[pp.group].label.toLowerCase()} now`;
-    return `<span class="adj-sw" ${swStyle(n.hex)}></span><span class="adj-tx"><em>${esc(note)}</em><b>${esc(c ? c.name : (n.own && n.own.name) || '#' + n.hex)}</b>${c ? `<small>${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}${unverTag(c)}</small>` : ''}</span><button type="button" class="btn small ghost adj-undo" data-adj-undo="1" aria-label="Undo"${pp.hist.length ? '' : ' disabled'}>${ic('undo', 18)}<span class="adj-undo-w">Undo</span></button>`;
+    return `<span class="adj-sw" ${swStyle(n.hex)}></span><span class="adj-tx"><em>${esc(note)}</em><b>${esc(c ? c.name : (n.own && n.own.name) || codeOne(n.hex))}</b>${c ? `<small>${esc(brandName(c.brand))} ${esc(E.codeLabel(c))}${unverTag(c)}</small>` : ''}</span><button type="button" class="btn small ghost adj-undo" data-adj-undo="1" aria-label="Undo"${pp.hist.length ? '' : ' disabled'}>${ic('undo', 18)}<span class="adj-undo-w">Undo</span></button>`;
   }
   // a brand color that isn't the one being looked at can go on the project, or be opened on its own
   function adjActHtml() {
@@ -1938,7 +1963,7 @@
     const u = $('#modal [data-adj-undo]');
     const hex = partNow().hex;
     $$('#modal [data-part-i]').forEach(b => b.setAttribute('aria-pressed', String(partPick.choices[+b.dataset.partI].hex.toUpperCase() === hex)));
-    if (COLORS.partColor) { COLORS.partColor.hex = hex; const pk = $('#partColor'); if (pk) { $('.sw', pk).style.background = '#' + hex; $('.mono', pk).textContent = '#' + hex; } }
+    if (COLORS.partColor) { COLORS.partColor.hex = hex; const pk = $('#partColor'); if (pk) { $('.sw', pk).style.background = '#' + hex; $('.mono', pk).textContent = codeLines(hex); } }
     if (focus) { const b = $(`#modal [data-adj="${focus}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); else if (u && !u.disabled) u.focus({ preventScroll: true }); }
   }
   function openPart(id, group) {
@@ -1968,7 +1993,7 @@
     openModal(P.label, `<p class="part-lead">${esc(lead)}</p>
       ${paint ? `<div class="adj-now" id="adjNow"></div>
       <div class="adj-grid" id="adjGrid" role="group" aria-label="Adjust the color"></div><div class="adj-acts" id="adjAct"></div>${light}${list}
-      <div class="actions"><span class="muted">${snap ? 'or the closest paint to any color:' : 'or any color:'}</span>${colorHtml('partColor', baseHex || 'F2F1EC', 'Pick any color', hex => { if (!partPick) return; const recent = Date.now() - partPick.pickAt < 2500; partPick.pickAt = Date.now(); partSet({ hex: hex.toUpperCase(), name: '#' + hex.toUpperCase(), id: '' }, recent); })}</div>` : `${list}${light}`}
+      <div class="actions"><span class="muted">${snap ? 'or the closest paint to any color:' : 'or any color:'}</span>${colorHtml('partColor', baseHex || 'F2F1EC', 'Pick any color', hex => { if (!partPick) return; const recent = Date.now() - partPick.pickAt < 2500; partPick.pickAt = Date.now(); partSet({ hex: hex.toUpperCase(), name: codeOne(hex), id: '' }, recent); })}</div>` : `${list}${light}`}
       <div class="modal-foot"><button type="button" class="btn big ghost" data-part-reset="1">Put It Back</button><span class="grow"></span><button type="button" class="btn big primary" data-modal-close="1">Done</button></div>`, peekFor(id));
     modalAsk = 'part';
     drawAdj();
@@ -2075,11 +2100,11 @@
     if ($('.close-ask', card)) return true;
     let hex, name, extra = '', back;
     if (modalAsk === 'part') {
-      const n = partNow(); hex = n.hex; name = n.color ? n.color.name : (n.own && n.own.name) || '#' + n.hex;
+      const n = partNow(); hex = n.hex; name = n.color ? n.color.name : (n.own && n.own.name) || codeOne(n.hex);
       back = partPick.follow ? pageVisit.from.name : partBaseName();
     } else {
       const f = state.furniture[furnPick.key] || furnPick.draft, fh = String(f.hex || '').toUpperCase();
-      hex = fh; name = ((FURN_SWATCHES[furnPick.part] || FURN_SWATCHES._).find(x => x[0] === fh) || [])[1] || '#' + fh;
+      hex = fh; name = ((FURN_SWATCHES[furnPick.part] || FURN_SWATCHES._).find(x => x[0] === fh) || [])[1] || codeOne(fh);
       const fin = ((FINISHES[furnPick.part] || []).find(x => x[0] === f.finish) || [])[1];
       if (fin) extra = `, <span>${esc(fin)}</span>`;
       back = '';
@@ -2141,7 +2166,7 @@
     applyFurniture();
     $$('#modal [data-furn-hex]').forEach(b => b.setAttribute('aria-pressed', b.dataset.furnHex === furnPick.draft.hex));
     $$('#modal [data-furn-finish]').forEach(b => b.setAttribute('aria-pressed', b.dataset.furnFinish === furnPick.draft.finish));
-    if (change.hex && COLORS.furnColor) { COLORS.furnColor.hex = change.hex; const pk = $('#furnColor'); if (pk) { $('.sw', pk).style.background = '#' + change.hex; $('.mono', pk).textContent = '#' + change.hex; } }
+    if (change.hex && COLORS.furnColor) { COLORS.furnColor.hex = change.hex; const pk = $('#furnColor'); if (pk) { $('.sw', pk).style.background = '#' + change.hex; $('.mono', pk).textContent = codeLines(change.hex); } }
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('#modal button'); if (!t || !furnPick) return;
@@ -2604,7 +2629,7 @@
         ${pairs.length ? `<div class="block"><h2><span class="ic">${ic('swatch', 24)}</span>Goes Well With</h2><div class="pairs">${pairs.map(p => `<button type="button" class="pair" data-go="color/${esc(encodeURIComponent(p.color.id))}"><span class="sw" ${swStyle(p.color.hex)}></span><span class="txt"><span class="role">${esc(p.role)}</span><span class="nm">${esc(p.color.name)}</span><span class="cd">${esc(brandName(p.color.brand))} ${esc(E.codeLabel(p.color))}</span></span></button>`).join('')}</div></div>` : ''}
         ${settings.showMatches ? `<div class="block"><h2><span class="ic">${ic('search', 24)}</span>Same Color in Other Brands</h2>${matches.length ? `<div class="rows">${matches.map(m => colorRow(m.color, m.dE)).join('')}</div><p class="muted small">Closest by measured color difference (ΔE). Under 2 is very hard to tell apart.</p>` : '<p class="muted">Turn on more brands in Settings to see matches.</p>'}</div>` : ''}
         <div class="block wide"><details class="more"><summary>More Details</summary><div style="display:grid;gap:16px">
-          <div class="facts"><div class="fact"><span class="k">Screen color</span><span class="v mono">#${c.hex}</span></div><div class="fact"><span class="k">Use</span><span class="v">${esc(useLabel(c))}</span></div><div class="fact"><span class="k">Depth</span><span class="v">${esc(d.depth)}</span></div><div class="fact"><span class="k">${['sw', 'valspar', 'hgsw'].includes(c.brand) && c.extra ? 'Chip spot' : 'Collection'}</span><span class="v">${esc(['sw', 'valspar', 'hgsw'].includes(c.brand) ? (c.extra || '—') : (E.collectionLabel(c) || c.extra || '—'))}</span></div></div>
+          <div class="facts"><div class="fact"><span class="k">Screen color</span><span class="v mono">${codeText(c.hex)}</span></div><div class="fact"><span class="k">Use</span><span class="v">${esc(useLabel(c))}</span></div><div class="fact"><span class="k">Depth</span><span class="v">${esc(d.depth)}</span></div><div class="fact"><span class="k">${['sw', 'valspar', 'hgsw'].includes(c.brand) && c.extra ? 'Chip spot' : 'Collection'}</span><span class="v">${esc(['sw', 'valspar', 'hgsw'].includes(c.brand) ? (c.extra || '—') : (E.collectionLabel(c) || c.extra || '—'))}</span></div></div>
           <div class="pc-grid"><div class="pc pros"><b>Good things</b><ul>${pc.pros.map(x => `<li>${esc(x)}</li>`).join('') || '<li>Nothing stands out</li>'}</ul></div><div class="pc cons"><b>Watch out for</b><ul>${pc.cons.map(x => `<li>${esc(x)}</li>`).join('') || '<li>No problems found for this job</li>'}</ul></div></div>
           <p class="muted small">${esc(d.summary)}.${b.mixNote ? ' ' + esc(b.mixNote) : ''} Source: ${esc(b.source || 'brand data')}${b.date ? `, collected ${esc(b.date)}` : ''}. Screen colors are the brand’s own digital values. Check a real chip before buying.</p>
         </div></details></div>
@@ -2901,11 +2926,11 @@
   function renderLookup() {
     // (no "Home" button on the page itself: the top bar has one)
     view().innerHTML = `<div class="page narrow">
-      <div class="page-head"><h1>Look Up a Color</h1><p>Type a color name, a code from a chip, or a color number like #D1CBC1.</p></div>
+      <div class="page-head"><h1>Look Up a Color</h1><p>Type a color name, a code from a chip, or a color number like #D1CBC1 or 209, 203, 193.</p></div>
       <div class="search"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <input type="search" id="lookupInput" aria-label="Search colors" placeholder="Agreeable Gray, SW 7029 or #D1CBC1" value="${esc(state.query)}" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <input type="search" id="lookupInput" aria-label="Search colors" placeholder="${settings.colorCodes === 'rgb' ? 'Agreeable Gray, SW 7029 or 209, 203, 193' : 'Agreeable Gray, SW 7029 or #D1CBC1'}" value="${esc(state.query)}" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <button type="button" class="clear" id="lookupClear" aria-label="Clear" ${state.query ? '' : 'hidden'}>${xIcon}</button></div>
-      <div class="actions"><button type="button" class="btn" data-camera="1">${ic('camera', 22)}Match With the Camera</button><span class="muted">or pick a color:</span>${colorHtml('lookupColor', state.lookupHex || 'D1CBC1', 'Match a color', hex => { state.lookupHex = hex; const i = $('#lookupInput'); i.value = '#' + hex; state.query = i.value; $('#lookupClear').hidden = false; clearTimeout(lookTimer); lookTimer = setTimeout(showLookup, 60); })}</div>
+      <div class="actions"><button type="button" class="btn" data-camera="1">${ic('camera', 22)}Match With the Camera</button><span class="muted">or pick a color:</span>${colorHtml('lookupColor', state.lookupHex || 'D1CBC1', 'Match a color', hex => { state.lookupHex = hex; const i = $('#lookupInput'); i.value = codeQuery(hex); state.query = i.value; $('#lookupClear').hidden = false; clearTimeout(lookTimer); lookTimer = setTimeout(showLookup, 60); })}</div>
       <p class="muted small">Searching ${fmt(enabledCount())} colors from ${Object.values(brandsEnabled()).filter(Boolean).length} brands. ${jobOn('spray') ? 'Stains and spray paint too.' : 'Stains too.'} Brand words work, like “behr swiss coffee” or “minwax early american”.</p>
       <div id="lookupResults" class="section"></div></div>`;
     const input = $('#lookupInput'), clear = $('#lookupClear');
@@ -2980,7 +3005,7 @@
       <div class="cam-bottom">
         <span class="cam-swatch"><span class="sw" id="camSw"></span><span class="mono" id="camHex">——</span></span>
         <button type="button" class="cam-shot" data-cam-read="1" aria-label="Read the color" disabled><span></span></button>
-        <button type="button" class="cam-paper" data-cam-paper="1" aria-pressed="false"><span class="cp-sws" aria-hidden="true"><span class="sw cp-seen" id="camPaperSeen"></span><span class="cp-arrow">${chev('right', 14)}</span><span class="sw cp-as"></span></span><span class="cp-txt"><small>Paper</small><span class="mono cp-hex">#EFEFEF</span></span></button>
+        <button type="button" class="cam-paper" data-cam-paper="1" aria-pressed="false"><span class="cp-sws" aria-hidden="true"><span class="sw cp-seen" id="camPaperSeen"></span><span class="cp-arrow">${chev('right', 14)}</span><span class="sw cp-as"></span></span><span class="cp-txt"><small>Paper</small><span class="mono cam-paper-code">#EFEFEF</span></span></button>
       </div>`;
     document.body.appendChild(el);
     camPaperBtn();
@@ -3086,7 +3111,7 @@
     const b = $('[data-cam-paper]'); if (!b) return;
     b.setAttribute('aria-pressed', String(camWhite()));
     b.setAttribute('aria-label', camWhite() ? 'The paper counts as pure white, #FFFFFF. Tap to count it as copy paper.' : 'The paper counts as copy paper, #EFEFEF. Tap to count it as pure white.');
-    $('.cp-hex', b).textContent = camPaperHex();
+    $('.cam-paper-code', b).textContent = settings.colorCodes === 'rgb' ? C.rgbText(camPaperHex()) : camPaperHex();
     $('.cp-as', b).style.background = camPaperHex();
   }
   function camSample() {
@@ -3171,7 +3196,7 @@
       if (meter) { meter.hidden = false; $('.mark', meter).style.bottom = (h.pos * 100) + '%'; $('.lbl', meter).textContent = h.text; meter.dataset.level = h.level; }
     } else { if (screen) delete screen.dataset.height; if (meter) meter.hidden = true; }
     const sw = $('#camSw'), hx = $('#camHex'), btn = $('[data-cam-read]');
-    if (r.hex && !r.problem) { if (sw) sw.style.background = '#' + r.hex; if (hx) hx.textContent = '#' + r.hex; }
+    if (r.hex && !r.problem) { if (sw) sw.style.background = '#' + r.hex; if (hx) hx.textContent = codeLines(r.hex); }
     const seen = $('#camPaperSeen'); if (seen && r.seen) seen.style.background = '#' + r.seen.paper;
     if (r.problem) camNote(camSay(r.problem), r.problem === 'glare' ? 'glare' : '');
     else camNote(cam.tuning ? 'Ready. Tap the round button to read the chip you know.' : 'Ready. Tap the round button.', 'ready');
@@ -3278,19 +3303,19 @@
       if (c.spread > 2.5) { t.disabled = false; camNote('The color kept changing. Hold the phone still and try again.'); return; }
       if (cam.tuning) { t.disabled = false; camTunePick(c); return; }
       closeCamera();
-      state.query = '#' + c.hex; state.lookupHex = c.hex;
+      state.query = codeQuery(c.hex); state.lookupHex = c.hex;
       if (state.view === 'lookup') renderLookup(); else go('lookup');
       const lit = C.hexToLab(c.hex)[0], k = tuneKinds();
       const tip = lit > 85 && !k.light ? ' Whites read closer once the camera is tuned with a white chip (in the camera’s ? tips).' : lit < 32 && !k.dark ? ' Dark colors read closer once the camera is tuned with a dark chip (in the camera’s ? tips).' : '';
-      toast(`Read #${c.hex}${camWhite() ? ', with the paper as #FFFFFF' : ''}. Check it against a real chip.${tip}`, tip ? 6500 : 2800);
+      toast(`Read ${codeOne(c.hex)}${camWhite() ? ', with the paper as #FFFFFF' : ''}. Check it against a real chip.${tip}`, tip ? 6500 : 2800);
     }
   });
   let lookTimer = 0;
   function exactCard(hex, c) {
     const rgb = C.hexToRgb(hex).map(v => Math.round(v)), lrv = c ? c.lrv : C.lrvFromHex(hex), ref = c ? c.id : '#' + hex, on = session.items.some(x => x.ref === ref);
     return `<div class="exact"><span class="exact-sw" ${swStyle(hex)}></span><div class="exact-info">
-      <p class="eyebrow">${c ? `${esc(brandName(c.brand))} · ${esc(E.codeLabel(c))}` : 'Exact Color'}</p><h2>${c ? esc(c.name) : '#' + hex}</h2>${unverNote(c)}
-      <div class="vals"><button type="button" class="val" data-copy="#${hex}"><span>Hex · tap to copy</span><b>#${hex}</b></button><button type="button" class="val" data-copy="${rgb.join(', ')}"><span>RGB · tap to copy</span><b>${rgb.join(', ')}</b></button><div class="val"><span>Light Reflectance</span><b>${lrv}</b></div></div>
+      <p class="eyebrow">${c ? `${esc(brandName(c.brand))} · ${esc(E.codeLabel(c))}` : 'Exact Color'}</p><h2>${c ? esc(c.name) : codeOne(hex)}</h2>${unverNote(c)}
+      <div class="vals">${settings.colorCodes === 'rgb' ? '' : `<button type="button" class="val" data-copy="#${hex}"><span>Hex · tap to copy</span><b>#${hex}</b></button>`}${settings.colorCodes === 'hex' ? '' : `<button type="button" class="val" data-copy="${rgb.join(', ')}"><span>RGB · tap to copy</span><b>${rgb.join(', ')}</b></button>`}<div class="val"><span>Light Reflectance</span><b>${lrv}</b></div></div>
       <div class="actions">${c ? `<button type="button" class="btn big" data-go="color/${esc(encodeURIComponent(c.id))}">See Everything${chev('right')}</button>` : ''}<button type="button" class="btn big primary${on ? ' done' : ''}" data-add="${esc(ref)}">${on ? checkIcon + ' In Project' : plusIcon + ' Add to Project'}</button></div></div></div>`;
   }
   function nearLists(all, title, note) {
@@ -3317,7 +3342,7 @@
     const hex = E.parseColorValue(q);
     if (hex) {
       state.lookupHex = hex;
-      const pick = $('#lookupColor'); if (pick) { COLORS.lookupColor.hex = hex; $('.sw', pick).style.background = '#' + hex; $('.mono', pick).textContent = '#' + hex; }
+      const pick = $('#lookupColor'); if (pick) { COLORS.lookupColor.hex = hex; $('.sw', pick).style.background = '#' + hex; $('.mono', pick).textContent = codeLines(hex); }
       const nearStains = jobOn('stain') ? S.search('', { hex, stainBrands: settings.stainBrands, limit: 6 }) : [];
       const sprays = jobOn('spray') ? SP.search('', { hex, sprayBrands: settings.sprayBrands, limit: 6 }) : [];
       // (a screen color brighter than any paint, like a vivid purple: each brand's closest is still a loose match)
@@ -3709,7 +3734,7 @@
     if (!item) return;
     session.items.push(Object.assign({ id: newId() }, item));
     saveSession(); updateListBtn(true);
-    toast(`Added ${item.kind === 'custom' ? '#' + item.hex : item.name} to ${sessionTitle()}`);
+    toast(`Added ${item.kind === 'custom' ? codeOne(item.hex) : item.name} to ${sessionTitle()}`);
   }
   // the Add to Project buttons: tap again to take it back off
   document.addEventListener('click', e => {
@@ -4034,7 +4059,7 @@
     const from = [P.store, P.date ? new Date(P.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
     const row = (x, i) => {
       const c = cartOf(x), done = ticks.includes(i), stain = x.kind === 'stain';
-      const code2 = x.code || (x.hex ? '#' + x.hex : '');
+      const code2 = x.code || (x.hex ? codeOne(x.hex) : '');
       return `<li class="tk-row${done ? ' done' : ''}"><button type="button" class="tk-check" data-tick="${i}" role="checkbox" aria-checked="${done}" aria-label="${esc(x.name)} is mixed"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         <span class="tk-sw" ${x.hex ? swStyle(x.hex) : 'style="background:var(--surface-2)"'}></span>
         <span class="tk-what"><span class="tk-code">${esc(code2)}</span><b>${esc([x.brand, x.name].filter(Boolean).join(' '))}</b>${itemTag(x)}
@@ -4266,12 +4291,14 @@
 
   // ---- the printout: one page, black and white, letters and numbers only, one line per item ----
   const PR_COLS = [['#', 'n'], ['Area', 'area'], ['Brand', 'brand'], ['Color', 'name'], ['Code', 'code'], ['Hex', 'hex'], ['Finish', 'finish'], ['Product', 'product'], ['Primer', 'primer'], ['Amount', 'amount'], ['Roller & Brush', 'tools'], ['Find It', 'loc']];
-  const prCell = (x, k, i) => k === 'n' ? String(i + 1) : k === 'hex' ? (x.hex ? '#' + x.hex.toUpperCase() : '') : (x[k] || '');
+  const prCell = (x, k, i) => k === 'n' ? String(i + 1) : k === 'hex' ? (x.hex ? codeLines(x.hex) : '') : (x[k] || '');
   const storeName = () => settings.chain && CHAINS[settings.chain] && !CHAINS[settings.chain].other ? CHAINS[settings.chain].label.replace(/ Store$/, '') : '';
   function sheetOf(s, qr) {
-    const cols = PR_COLS.filter(([, k]) => ['n', 'area', 'name'].includes(k) || s.items.some((x, i) => prCell(x, k, i)));
+    // the color's code: hex, RGB, or RGB under hex in the same column (two columns wouldn't fit the page)
+    const head = { hex: 'Hex', rgb: 'RGB', both: 'Hex, RGB' }[settings.colorCodes];
+    const cols = PR_COLS.map(c => c[1] === 'hex' ? [head, 'hex'] : c).filter(([, k]) => ['n', 'area', 'name'].includes(k) || s.items.some((x, i) => prCell(x, k, i)));
     const nv = s.items.map(itemUnver);
-    const est = cols.reduce((w, [h, k]) => w + 8 + 5.1 * Math.min(34, Math.max(h.length, ...s.items.map((x, i) => prCell(x, k, i).length + (k === 'name' && nv[i] ? 14 : 0)))), 0);
+    const est = cols.reduce((w, [h, k]) => w + 8 + 5.1 * Math.min(34, Math.max(h.length, ...s.items.map((x, i) => Math.max(...prCell(x, k, i).split('\n').map(t => t.length)) + (k === 'name' && nv[i] ? 14 : 0)))), 0);
     const landscape = est > 540;
     const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const n = s.items.length;
@@ -4288,7 +4315,7 @@
     if ((s.notes || '').trim()) lines.push('Notes: ' + s.notes.trim());
     lines.push('');
     const nv = s.items.map(itemUnver);
-    s.items.forEach((x, i) => lines.push(`${i + 1}. ${[x.area, [x.brand, x.name, x.code].filter(Boolean).join(' ') + (nv[i] ? ' (not verified)' : ''), x.hex ? '#' + x.hex.toUpperCase() : '', x.finish, x.product, x.primer ? 'Primer: ' + x.primer : '', x.amount, x.tools, x.loc ? 'Find it: ' + x.loc : ''].filter(Boolean).join(' - ')}`));
+    s.items.forEach((x, i) => lines.push(`${i + 1}. ${[x.area, [x.brand, x.name, x.code].filter(Boolean).join(' ') + (nv[i] ? ' (not verified)' : ''), x.hex ? codeText(x.hex) : '', x.finish, x.product, x.primer ? 'Primer: ' + x.primer : '', x.amount, x.tools, x.loc ? 'Find it: ' + x.loc : ''].filter(Boolean).join(' - ')}`));
     if (nv.includes(true)) lines.push('', 'Not verified: ' + UNVER_LIST);
     return lines.join('\n');
   }
@@ -4534,6 +4561,7 @@
         ${sw('reduceMotion', settings.reduceMotion, 'Less motion', 'Turns off sliding and fading')}
       </div></div>
       <div class="set-group"><h2>Color Advice</h2><div class="set-card">
+        ${segRow('colorCodes', 'Color codes', { hex: 'Shown as #D1CBC1, the way websites and apps write a color.', rgb: 'Shown as 209, 203, 193: how much red, green and blue, each from 0 to 255.', both: 'Shown both ways: #D1CBC1, and 209, 203, 193 for how much red, green and blue.' }[settings.colorCodes], { hex: 'Hex', rgb: 'RGB', both: 'Both' }, settings.colorCodes)}
         ${sw('showLrv', settings.showLrv, 'Show Light Reflectance (LRV)', 'How light a color is, from 0 for black to 100 for white')}
         ${sw('showWarnings', settings.showWarnings, 'Show things to know', 'Warnings like “looks cooler in north light”')}
         ${sw('showMatches', settings.showMatches, 'Show matches in other brands')}
@@ -4560,7 +4588,7 @@
         <p class="muted small brand-none" hidden>No brand matches that search.</p>
       </div>
       <div class="set-group"><h2>Add Your Own Colors</h2><div class="set-card">
-        <div class="set-note" style="border-top:0">Import a CSV file for a brand that isn’t listed. Columns: brand, name, code, hex, and LRV if you have it. Like this: <span class="mono">Clark+Kensington, Oat Milk, 23A-2, #E8DFCF, 74</span></div>
+        <div class="set-note" style="border-top:0">Import a CSV file for a brand that isn’t listed. Columns: brand, name, code, hex (or red, green and blue), and LRV if you have it. Like this: <span class="mono">Clark+Kensington, Oat Milk, 23A-2, #E8DFCF, 74</span></div>
         <div class="set-row"><span class="btn file-btn">Choose a CSV File<input type="file" id="csvInput" accept=".csv,.tsv,.txt,text/csv"></span>${Object.keys(store.get('custom', {})).length ? '<button type="button" class="btn ghost" data-act="clear-custom">Remove Imported Colors</button>' : ''}</div>
       </div></div>
       <div class="set-group"><h2>The App</h2><div class="set-card">

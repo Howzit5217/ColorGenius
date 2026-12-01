@@ -472,6 +472,7 @@ Light	Claro
 Light & Airy	Claro y ligero
 Light Bulbs	Focos
 Light Reflectance (LRV)	Reflectancia de luz (LRV)
+Light Reflectance	Reflectancia de luz
 Light Wood	Madera clara
 Light changes color	La luz cambia el color
 Light changes how dark a color looks.	La luz cambia qué tan oscuro se ve un color.
@@ -1294,6 +1295,21 @@ Lowest cost option.	La opción más económica.
 A 5-gallon bucket for mixing	Una cubeta de 5 galones para mezclar
 Add the wall color under “What’s staying” so the trim can match it. For now, these are easy light neutrals.	Agrega el color de la pared en “Qué se queda” para que las molduras combinen. Por ahora, estos son neutros claros fáciles.
 Agreeable Gray, SW 7029 or #D1CBC1	Agreeable Gray, SW 7029 o #D1CBC1
+Agreeable Gray, SW 7029 or 209, 203, 193	Agreeable Gray, SW 7029 o 209, 203, 193
+Color codes	Códigos de color
+Shown as #D1CBC1, the way websites and apps write a color.	Se muestra como #D1CBC1, como escriben un color los sitios web y las apps.
+Shown as 209, 203, 193: how much red, green and blue, each from 0 to 255.	Se muestra como 209, 203, 193: cuánto rojo, verde y azul, cada uno de 0 a 255.
+Shown both ways: #D1CBC1, and 209, 203, 193 for how much red, green and blue.	Se muestra de las dos formas: #D1CBC1, y 209, 203, 193 para cuánto rojo, verde y azul.
+RGB	RGB
+Hex, RGB	Hex, RGB
+Both	Ambos
+Hex · tap to copy	Hex · toca para copiar
+RGB · tap to copy	RGB · toca para copiar
+Hex color	Color en hex
+Red, green and blue	Rojo, verde y azul
+Red, 0 to 255	Rojo, de 0 a 255
+Green, 0 to 255	Verde, de 0 a 255
+Blue, 0 to 255	Azul, de 0 a 255
 Ask about light bulbs	Preguntar por los focos
 Ask what’s staying in the room	Preguntar qué se queda en la habitación
 Beige option	Opción beige
@@ -1345,7 +1361,7 @@ The words on every screen. Color, brand and product names stay as they are on th
 The same stain looks different on oak, pine and maple. Test it on a board.	El mismo tinte se ve distinto en roble, pino y maple. Pruébalo en una tabla.
 Turn in 3D	Girar en 3D
 Turn rooms in 3D	Girar las habitaciones en 3D
-Type a color name, a code from a chip, or a color number like #D1CBC1.	Escribe el nombre de un color, un código de una muestra o un número de color como #D1CBC1.
+Type a color name, a code from a chip, or a color number like #D1CBC1 or 209, 203, 193.	Escribe el nombre de un color, un código de una muestra o un número de color como #D1CBC1 o 209, 203, 193.
 Use 2–3 coats of floor polyurethane. Water-based stays clearest.	Usa 2–3 capas de poliuretano para pisos. El de agua queda más transparente.
 Use a good brush for trim and a short nap (3/8 inch) roller for smooth walls.	Usa una buena brocha para molduras y un rodillo de pelo corto (3/8 de pulgada) para paredes lisas.
 Walls in good shape don’t need primer. Spot-prime patches. Plan on 2 coats of paint.	Las paredes en buen estado no necesitan imprimador. Aplícalo solo en los parches. Calcula 2 capas de pintura.
@@ -1376,7 +1392,7 @@ Brown Leather	Cuero café
 2 to 2½ inch angled sash brush	Brocha angular de 2 a 2½ pulgadas
 2 inch (2½ inch for wide trim) angled sash brush	Brocha angular de 2 pulgadas (2½ para molduras anchas)
 120 to scuff the old finish, 220 to smooth between coats.	120 para lijar el acabado viejo, 220 para alisar entre capas.
-Import a CSV file for a brand that isn’t listed. Columns: brand, name, code, hex, and LRV if you have it. Like this:	Importa un archivo CSV para una marca que no está en la lista. Columnas: marca, nombre, código, hex y LRV si lo tienes. Así:
+Import a CSV file for a brand that isn’t listed. Columns: brand, name, code, hex (or red, green and blue), and LRV if you have it. Like this:	Importa un archivo CSV para una marca que no está en la lista. Columnas: marca, nombre, código, hex (o red, green y blue) y LRV si lo tienes. Así:
 Rough or porous surfaces soak up more.	Las superficies ásperas o porosas absorben más.
 Stains too.	También tintes.
 Brand words work, like “behr swiss coffee” or “minwax early american”.	Funcionan las palabras de marca, como “behr swiss coffee” o “minwax early american”.

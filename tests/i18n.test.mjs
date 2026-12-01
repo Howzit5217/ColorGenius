@@ -115,6 +115,14 @@ test('bulbs by number and the camera’s paper are in Spanish', () => {
   assert.equal(I.tr('Lighting'), 'Luz');
   for (const s of ['Extra Warm', 'Soft White', 'Bright White', 'Daylight', 'Or slide to the number on the bulb', 'The paper counts as pure white, #FFFFFF. Tap to count it as copy paper.', 'The paper now counts as copy paper, #EFEFEF, the closest to real paint chips.']) assert.ok(I.tr(s), s);
 });
+test('color codes (hex, RGB or both) are in Spanish: the setting, the picker, Look Up and the camera', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  for (const s of ['Color codes', 'Shown as #D1CBC1, the way websites and apps write a color.', 'Shown as 209, 203, 193: how much red, green and blue, each from 0 to 255.', 'Shown both ways: #D1CBC1, and 209, 203, 193 for how much red, green and blue.',
+    'Hex · tap to copy', 'RGB · tap to copy', 'Light Reflectance', 'Hex color', 'Red, green and blue', 'Agreeable Gray, SW 7029 or 209, 203, 193', 'Type a color name, a code from a chip, or a color number like #D1CBC1 or 209, 203, 193.']) { assert.ok(app.includes(s), s); assert.ok(I.tr(s), s); }
+  for (const s of ['Hex', 'RGB', 'Both', 'Red, 0 to 255', 'Green, 0 to 255', 'Blue, 0 to 255']) assert.ok(I.tr(s), s);
+  for (const code of ['#D1CBC1', 'RGB 209, 203, 193']) assert.ok(I.tr(`Read ${code}. Check it against a real chip.`).startsWith(`Leído: ${code}.`), code);
+  for (const name of ['Red', 'Green', 'Blue']) assert.equal(I.tr(name), null, `${name} stays a color's name`);
+});
 test('the “Not verified” labels are in Spanish, wherever the app shows them', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
   for (const s of ['Not verified', 'This color is from an outside list and hasn’t been checked against the brand’s own. Look at a real chip before mixing it.',
