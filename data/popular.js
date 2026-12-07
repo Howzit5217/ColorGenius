@@ -1,7 +1,7 @@
 /* The brands' own Colors of the Year and most popular colors, read from their websites by tools/popular/find.mjs.
    Don't edit by hand: a GitHub job looks again every week and rewrites this file. */
 window.CG_POPULAR = {
- "checked": "2026-11-30",
+ "checked": "2026-12-07",
  "brands": {
   "sw": {
    "coty": [
@@ -10,21 +10,21 @@ window.CG_POPULAR = {
      "name": "Celery",
      "year": 2027,
      "url": "https://www.sherwin-williams.com/en-us/color/color-of-the-year/2027",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     },
     {
      "code": "6150",
      "name": "Universal Khaki",
      "year": 2026,
      "url": "https://www.sherwin-williams.com/en-us/color/color-of-the-year/2026",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     }
    ],
    "lists": [
     {
      "title": "Top 50 Colors",
      "url": "https://www.sherwin-williams.com/en-us/color/color-collections/top-50-colors",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["6258", "Tricorn Black"],
       ["9166", "Drift of Mist"],
@@ -61,7 +61,7 @@ window.CG_POPULAR = {
      "name": "Webster Green",
      "year": 2027,
      "url": "https://www.benjaminmoore.com/en-us/paint-colors/color-of-the-year-2027",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     },
     {
      "code": "AF-655",
@@ -75,7 +75,7 @@ window.CG_POPULAR = {
     {
      "title": "Trending and Popular Paint Colors",
      "url": "https://www.benjaminmoore.com/en-us/paint-colors/most-popular",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["OC-17", "White Dove"],
       ["OC-117", "Simply White"],
@@ -173,7 +173,7 @@ window.CG_POPULAR = {
      "name": "Cottage Door",
      "year": 2027,
      "url": "https://www.valspar.com/en/colors/color-of-the-year-2027",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     }
    ],
    "lists": [],
@@ -189,14 +189,14 @@ window.CG_POPULAR = {
      "name": "Artifact",
      "year": 2027,
      "url": "https://www.pittsburghpaints.com/2027-color-of-the-year",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     }
    ],
    "lists": [
     {
      "title": "Most Popular Paint Colors",
      "url": "https://www.pittsburghpaints.com/most-popular-paint-colors",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["PPG1025-1", "Commercial White"],
       ["PPG1001-1", "Delicate White"],
@@ -242,7 +242,7 @@ window.CG_POPULAR = {
      "name": "Artifact",
      "year": 2027,
      "url": "https://www.glidden.com/2027-color-of-the-year",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     }
    ],
    "lists": [],
@@ -258,14 +258,14 @@ window.CG_POPULAR = {
      "name": "Celery",
      "year": 2027,
      "url": "https://www.hgtvhomebysherwinwilliams.com/",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     }
    ],
    "lists": [
     {
      "title": "Sherwin-Williams Popular Colors",
      "url": "https://www.hgtvhomebysherwinwilliams.com/en/colors/sherwin-williams-popular-colors",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["6258", "Tricorn Black"],
       ["6386", "Napery"],
@@ -298,14 +298,14 @@ window.CG_POPULAR = {
      "name": "Deep Rooted",
      "year": 2027,
      "url": "https://www.dutchboy.com/en/colors/color-of-the-year",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     },
     {
      "code": "313-2DB",
      "name": "Melodious Ivory",
      "year": 2026,
      "url": "https://www.dutchboy.com/en/colors/color-of-the-year-2026",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     }
    ],
    "lists": [],
@@ -321,14 +321,14 @@ window.CG_POPULAR = {
      "name": "French Press Coffee",
      "year": 2027,
      "url": "https://www.dunnedwards.com/colors/color-of-the-year/french-press-coffee-2027-color-of-the-year/",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     },
     {
      "code": "DE5657",
      "name": "Midnight Garden",
      "year": 2026,
      "url": "https://www.dunnedwards.com/colors/color-of-the-year/midnight-garden-2026-color-of-the-year/",
-     "seen": "2026-11-30"
+     "seen": "2026-12-07"
     }
    ],
    "lists": [],
@@ -360,7 +360,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular reds",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-reds.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["R47-148-036", "Guardsman Red"],
       ["R46-147-033", "Red Hot"],
@@ -387,7 +387,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular oranges",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-oranges.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["O90-010-049", "Cest La Vie"],
       ["O87-020-041", "Dust Storm"],
@@ -414,7 +414,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular yellows",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-yellows.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["Y96-012-090", "Bianca"],
       ["Y91-020-082", "Half Spanish White"],
@@ -440,7 +440,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular greens",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-greens.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["G94-010-092", "Rice Cake"],
       ["G84-012-095", "Titania"],
@@ -467,7 +467,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular blues",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-blues.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["B94-011-264", "Solitude"],
       ["B84-011-257", "Breathless"],
@@ -493,7 +493,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular violets",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-violets.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["V92-013-356", "Half Pale Rose"],
       ["V87-030-296", "Fairylight"],
@@ -520,7 +520,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular browns",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-browns.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["BR86-018-072", "Half Biscotti"],
       ["BR76-028-076", "Drought"],
@@ -547,7 +547,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular greys/blacks",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-greys-blacks.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["N91-001-126", "Half Concrete"],
       ["N89-004-107", "Athens Grey"],
@@ -574,7 +574,7 @@ window.CG_POPULAR = {
     {
      "title": "Popular wood stains",
      "url": "https://www.resene.co.nz/comn/whtsnew/popular-wood-stains.htm",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["BR36-018-038", "Cedar"],
       ["Whitewash", "Whitewash"]
@@ -600,7 +600,7 @@ window.CG_POPULAR = {
     {
      "title": "Find the Right White Paint",
      "url": "https://www.dulux.com.au/colour/whites-and-neutrals/popular-whites/find-the-right-white-paint/",
-     "seen": "2026-11-30",
+     "seen": "2026-12-07",
      "colors": [
       ["SW1C1", "White Polar Half"],
       ["SW1C3", "White Cloak Half"],
